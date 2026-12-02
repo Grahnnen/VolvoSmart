@@ -60,7 +60,12 @@ export function HomePage() {
         </div>
       </header>
 
-      <CarViewer paint={paintById(paintId).rgb} mode={carMode} label={`${vehicleName}, 3D overview`} />
+      <CarViewer
+        paint={paintById(paintId).rgb}
+        mode={carMode}
+        label={`${vehicleName}, 3D overview`}
+        registration={snapshot.vehicle.registration}
+      />
 
       <dl className="glance">
         <div>

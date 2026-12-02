@@ -27,7 +27,15 @@ export interface Face {
   normal: Vec3;
   material: Material;
   /** Decals drawn on top of this face, only when the face itself is visible. */
-  overlays: { pts: Vec3[]; material: Material }[];
+  overlays: Overlay[];
+}
+
+export interface Overlay {
+  /** Rectangle corners from onVertical(): bottom edge first (z1, z2), then top edge (z2, z1). */
+  pts: Vec3[];
+  material: Material;
+  /** Number plate: the renderer draws the registration on it. */
+  registration?: boolean;
 }
 
 export interface CarModel {
@@ -209,6 +217,11 @@ function build(): CarModel {
   front.overlays.push({ pts: onVertical(f2, f3, 0.37, 0.8, 0.56, 0.71), material: 'headlight' });
   front.overlays.push({ pts: onVertical(f2, f3, -0.8, -0.37, 0.56, 0.71), material: 'headlight' });
 
+  // Front number plate on the bumper (Swedish plates are 520 × 110 mm).
+  const bumper = body.strips[1]!;
+  const f1 = bodyProfile[1];
+  bumper.overlays.push({ pts: onVertical(f1, f2, -0.235, 0.235, 0.4, 0.5), material: 'plate', registration: true });
+
   // Lower tailgate: tail lights at the corners, number plate in the middle.
   const rear = body.strips[6]!;
   const [r6, r7] = [bodyProfile[6], bodyProfile[7]];
@@ -216,7 +229,7 @@ function build(): CarModel {
   rear.overlays.push({ pts: onVertical(r7, r6, -0.87, -0.57, 0.52, 0.9), material: 'trim' });
   rear.overlays.push({ pts: onVertical(r7, r6, 0.6, 0.86, 0.55, 0.87), material: 'taillight' });
   rear.overlays.push({ pts: onVertical(r7, r6, -0.86, -0.6, 0.55, 0.87), material: 'taillight' });
-  rear.overlays.push({ pts: onVertical(r7, r6, -0.26, 0.26, 0.6, 0.74), material: 'plate' });
+  rear.overlays.push({ pts: onVertical(r7, r6, -0.26, 0.26, 0.615, 0.725), material: 'plate', registration: true });
 
   const collect = (p: ReturnType<typeof extrude>) => [p.right, p.left, ...p.strips.filter((s): s is Face => !!s)];
   return { body: collect(body), cabin: collect(cabin) };

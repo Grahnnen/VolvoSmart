@@ -22,6 +22,34 @@ export interface Poly {
   key: string;
   points: string;
   fill: string;
+  /**
+   * For number plates: SVG matrix() that maps a 520 × 110 box (plate millimetres,
+   * text upright, origin top-left) onto the plate as seen on screen.
+   */
+  plateTransform?: string;
+}
+
+/** Size of the box that plateTransform maps onto the plate (real Swedish plate, mm). */
+export const PLATE_BOX = { width: 520, height: 110 } as const;
+
+type P = [number, number];
+
+/**
+ * The plate rectangle comes in as [bottom z1, bottom z2, top z2, top z1].
+ * Picks the corner order that reads left-to-right for the viewer (never mirrored)
+ * and returns the affine matrix from the plate box to screen space.
+ */
+function plateMatrix([b1, b2, t2, t1]: P[]): string {
+  let origin = t1;
+  let u: P = [t2[0] - t1[0], t2[1] - t1[1]];
+  let v: P = [b1[0] - t1[0], b1[1] - t1[1]];
+  if (u[0] * v[1] - u[1] * v[0] < 0) {
+    origin = t2;
+    u = [t1[0] - t2[0], t1[1] - t2[1]];
+    v = [b2[0] - t2[0], b2[1] - t2[1]];
+  }
+  const m = [u[0] / PLATE_BOX.width, u[1] / PLATE_BOX.width, v[0] / PLATE_BOX.height, v[1] / PLATE_BOX.height, origin[0], origin[1]];
+  return `matrix(${m.map((n) => n.toFixed(4)).join(' ')})`;
 }
 
 const CAMERA_DISTANCE = 14;
@@ -78,9 +106,13 @@ export function renderCar(model: CarModel, o: RenderOptions): { polys: Poly[]; f
     const z1 = -x * sy + z * cy;
     return [x1, yy * cp - z1 * sp, yy * sp + z1 * cp];
   };
-  const project = ([x, y, z]: Vec3) => {
+  const toScreen = ([x, y, z]: Vec3): P => {
     const f = CAMERA_DISTANCE / (CAMERA_DISTANCE - z);
-    return `${(o.width / 2 + x * o.scale * f).toFixed(1)},${(o.height / 2 - y * o.scale * f).toFixed(1)}`;
+    return [o.width / 2 + x * o.scale * f, o.height / 2 - y * o.scale * f];
+  };
+  const project = (p: Vec3) => {
+    const [x, y] = toScreen(p);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
   };
 
   const polys: Poly[] = [];
@@ -100,10 +132,12 @@ export function renderCar(model: CarModel, o: RenderOptions): { polys: Poly[]; f
       const fill = shade(face.material, n, o);
       polys.push({ key: `${group}${i}`, points: pts.map(project).join(' '), fill });
       face.overlays.forEach((ov, j) => {
+        const view = ov.pts.map((p) => toView(p));
         polys.push({
           key: `${group}${i}.${j}`,
-          points: ov.pts.map((p) => project(toView(p))).join(' '),
+          points: view.map(project).join(' '),
           fill: shade(ov.material, n, o),
+          plateTransform: ov.registration ? plateMatrix(view.map(toScreen)) : undefined,
         });
       });
     }
