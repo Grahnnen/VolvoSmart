@@ -1,0 +1,4 @@
+# Scripts and unit files run on the Raspberry Pi must keep Unix line endings.
+*.sh text eol=lf
+deploy/volvosmart text eol=lf
+deploy/*.service text eol=lf

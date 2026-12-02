@@ -14,6 +14,11 @@ export default defineConfig({
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [react()],
-  server: { host: true, port: 5173 },
+  server: {
+    host: true,
+    port: 5173,
+    // `npm run dev:server`: forward API calls to the backend started with `dotnet run` in backend/VolvoSmart.Api.
+    proxy: { '/api': 'http://127.0.0.1:5080' },
+  },
   preview: { host: true, port: 4173 },
 });

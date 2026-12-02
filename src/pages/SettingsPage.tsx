@@ -3,6 +3,7 @@ import { ConnectivityBadge } from '../components/ConnectivityBadge';
 import { FutureTag, List, ListRow, PageHeader, Section } from '../components/Layout';
 import { Toggle } from '../components/Toggle';
 import { paintById, paints } from '../components/car/paints';
+import { useAuth } from '../state/AuthGate';
 import { useVehicle } from '../state/VehicleProvider';
 import { formatRelative } from '../utils/format';
 import { useNow } from '../utils/useNow';
@@ -13,6 +14,7 @@ const standalone =
 
 export function SettingsPage() {
   const { snapshot, devices, vehicleName, setVehicleName, paintId, setPaintId, apiLabel, simulation, browserOnline, error } = useVehicle();
+  const { session, logout } = useAuth();
   const [name, setName] = useState(vehicleName);
   const now = useNow();
   const gateway = devices.find((d) => d.kind === 'gateway');
@@ -91,9 +93,19 @@ export function SettingsPage() {
         )}
       </Section>
 
+      {session && (
+        <Section title="Account">
+          <List>
+            <ListRow label="Signed in as" value={session.username} />
+          </List>
+          <button className="btn btn--secondary btn--block settings__logout" onClick={() => void logout()}>
+            Sign out
+          </button>
+        </Section>
+      )}
+
       <Section title="Coming later">
         <List>
-          <ListRow label="Account & sign-in" hint="Authenticated access to your vehicle" trailing={<FutureTag>Planned</FutureTag>} muted />
           <ListRow label="Notifications" hint="Heater started, low battery, connection lost" trailing={<FutureTag>Planned</FutureTag>} muted />
           <ListRow label="Heater run time" hint="Default duration per start" trailing={<FutureTag>Planned</FutureTag>} muted />
           <ListRow label="Units" hint="°C / °F" trailing={<FutureTag>Planned</FutureTag>} muted />

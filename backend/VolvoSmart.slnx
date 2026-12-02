@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="VolvoSmart.Api.Tests/VolvoSmart.Api.Tests.csproj" />
+  <Project Path="VolvoSmart.Api/VolvoSmart.Api.csproj" />
+</Solution>

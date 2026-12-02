@@ -1,0 +1,16 @@
+#!/bin/sh
+# Account management on the Raspberry Pi. Run with sudo:
+#   sudo volvosmart user add NAME       create a user (or set a new password)
+#   sudo volvosmart user passwd NAME    change password (signs out all sessions)
+#   sudo volvosmart user remove NAME
+#   sudo volvosmart user list
+set -eu
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Run with sudo: sudo volvosmart $*" >&2
+  exit 1
+fi
+exec sudo -u volvosmart env \
+  ASPNETCORE_ENVIRONMENT=Production \
+  VolvoSmart__DataDirectory=/var/lib/volvosmart \
+  DOTNET_EnableDiagnostics=0 \
+  /opt/volvosmart/app/VolvoSmart.Api "$@"

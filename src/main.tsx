@@ -1,19 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
-import { createVehicleApi } from './services';
-import { VehicleProvider } from './state/VehicleProvider';
+import { AuthGate } from './state/AuthGate';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';
 
-const api = createVehicleApi();
-
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <VehicleProvider api={api}>
+    <AuthGate>
       <App />
-    </VehicleProvider>
+    </AuthGate>
   </StrictMode>,
 );
 

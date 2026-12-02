@@ -2,3 +2,8 @@ node_modules
 dist
 *.local
 .DS_Store
+out
+bin
+obj
+backend/VolvoSmart.Api/data
+backend/VolvoSmart.Api/wwwroot

@@ -1225,3 +1225,37 @@
 .tabbar__item.is-active svg {
   color: var(--metal-hi);
 }
+
+/* ---------- Sign in ---------- */
+.login {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--safe-top) + 24px) var(--gutter) calc(var(--safe-bottom) + 24px);
+}
+
+.login__form {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login__form .page-title {
+  margin-bottom: 10px;
+}
+
+.login__form .btn {
+  margin-top: 10px;
+}
+
+.login__error {
+  font-size: 14px;
+  color: var(--danger);
+}
+
+.settings__logout {
+  margin-top: 14px;
+}

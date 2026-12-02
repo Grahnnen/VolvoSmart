@@ -1,88 +1,79 @@
 import type { CommandRecord, CommandRequest, Device, VehicleSnapshot } from '../../types';
-import { ApiError, type VehicleApi, type VehicleEvent } from '../api';
+import type { VehicleApi, VehicleEvent } from '../api';
+import { apiRequest } from './request';
 
 /**
- * Client for the future ASP.NET Core Web API. Not used by default.
+ * Client for the VolvoSmart server (backend/VolvoSmart.Api).
  *
- * Expected endpoints (to be implemented in the backend):
+ * Endpoints:
  *   GET  /api/vehicles/{id}            -> VehicleSnapshot
  *   GET  /api/vehicles/{id}/devices    -> Device[]
  *   POST /api/vehicles/{id}/commands   -> CommandRecord   (body: CommandRequest)
  *   GET  /api/commands/{commandId}     -> CommandRecord
+ *   GET  /api/vehicles/{id}/events     -> Server-Sent Events stream of VehicleEvent
  *
- * Real-time updates are polled for now; replace `subscribe` with a SignalR
- * connection or EventSource once the backend exposes one.
- * Authentication: every request carries a bearer token from `getToken`.
+ * Authentication is a secure, HttpOnly session cookie set by /api/auth/login,
+ * so the app never handles a token itself.
  */
 export class HttpVehicleApi implements VehicleApi {
-  readonly label = 'VolvoSmart API';
+  readonly label: string;
   private readonly baseUrl: string;
   private readonly vehicleId: string;
-  private readonly getToken: () => string | null;
-  private readonly pollMs: number;
-  private readonly watched = new Set<string>();
 
-  constructor(baseUrl: string, vehicleId: string, getToken: () => string | null = () => null, pollMs = 5_000) {
+  constructor(baseUrl: string, vehicleId: string, label = 'VolvoSmart server') {
     this.baseUrl = baseUrl.replace(/\/$/, '');
-    this.vehicleId = vehicleId;
-    this.getToken = getToken;
-    this.pollMs = pollMs;
+    this.vehicleId = encodeURIComponent(vehicleId);
+    this.label = label;
   }
 
   getSnapshot() {
-    return this.request<VehicleSnapshot>(`/api/vehicles/${this.vehicleId}`);
+    return apiRequest<VehicleSnapshot>(this.baseUrl, `/api/vehicles/${this.vehicleId}`);
   }
 
   getDevices() {
-    return this.request<Device[]>(`/api/vehicles/${this.vehicleId}/devices`);
+    return apiRequest<Device[]>(this.baseUrl, `/api/vehicles/${this.vehicleId}/devices`);
   }
 
-  async sendCommand(body: CommandRequest) {
-    const cmd = await this.request<CommandRecord>(`/api/vehicles/${this.vehicleId}/commands`, {
+  sendCommand(body: CommandRequest) {
+    return apiRequest<CommandRecord>(this.baseUrl, `/api/vehicles/${this.vehicleId}/commands`, {
       method: 'POST',
       body: JSON.stringify(body),
     });
-    this.watched.add(cmd.id);
-    return cmd;
   }
 
   getCommand(id: string) {
-    return this.request<CommandRecord>(`/api/commands/${id}`);
+    return apiRequest<CommandRecord>(this.baseUrl, `/api/commands/${encodeURIComponent(id)}`);
   }
 
+  /** Live updates over Server-Sent Events. The browser reconnects by itself after network drops. */
   subscribe(listener: (e: VehicleEvent) => void) {
-    const poll = async () => {
-      try {
-        listener({ type: 'snapshot', snapshot: await this.getSnapshot() });
-        for (const id of [...this.watched]) {
-          const command = await this.getCommand(id);
-          listener({ type: 'command', command });
-          if (!['pending', 'sent', 'acknowledged'].includes(command.status)) this.watched.delete(id);
-        }
-      } catch {
-        /* connectivity problems surface through explicit refreshes */
-      }
-    };
-    const timer = setInterval(poll, this.pollMs);
-    return () => clearInterval(timer);
-  }
+    let source: EventSource | null = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let closed = false;
 
-  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const token = this.getToken();
-    let res: Response;
-    try {
-      res = await fetch(this.baseUrl + path, {
-        ...init,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-          ...init.headers,
-        },
-      });
-    } catch {
-      throw new ApiError('VolvoSmart service is unreachable');
-    }
-    if (!res.ok) throw new ApiError(`Request failed (${res.status})`, res.status);
-    return (await res.json()) as T;
+    const open = () => {
+      source = new EventSource(`${this.baseUrl}/api/vehicles/${this.vehicleId}/events`, { withCredentials: true });
+      source.onmessage = (msg) => {
+        try {
+          listener(JSON.parse(msg.data) as VehicleEvent);
+        } catch {
+          /* ignore malformed event */
+        }
+      };
+      source.onerror = () => {
+        // A CLOSED stream (e.g. after a 401 or server restart) is not retried by the browser.
+        if (source?.readyState === EventSource.CLOSED && !closed) {
+          source = null;
+          retry = setTimeout(open, 5_000);
+        }
+      };
+    };
+    open();
+
+    return () => {
+      closed = true;
+      if (retry) clearTimeout(retry);
+      source?.close();
+    };
   }
 }

@@ -1,11 +1,13 @@
 {
   "name": "volvosmart",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "vite --mode pi",
     "build": "tsc --noEmit && vite build",
+    "build:pi": "tsc --noEmit && vite build --mode pi",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/generate-icons.mjs"
