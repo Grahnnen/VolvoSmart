@@ -1,0 +1,49 @@
+/* VolvoSmart design tokens – Scandinavian, dark, restrained. */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #0b0c0e;
+  --bg-raised: #121316;
+  --surface: #16171a;
+  --surface-2: #1d1f23;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.12);
+
+  /* Text */
+  --text: #eceef1;
+  --text-2: #a3a8af;
+  --text-3: #686d75;
+
+  /* Metal */
+  --metal-hi: #e4e7eb;
+  --metal-lo: #7b8188;
+  --metal: linear-gradient(180deg, var(--metal-hi), var(--metal-lo));
+
+  /* Accents – used sparingly */
+  --heat: #d68c54;
+  --heat-soft: rgba(214, 140, 84, 0.14);
+  --ok: #82b89c;
+  --warn: #d6a54a;
+  --danger: #d06e64;
+  --info: #93acc7;
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial,
+    sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif;
+
+  /* Layout */
+  --gutter: 20px;
+  --max: 560px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --tabbar-h: 58px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --fast: 160ms;
+  --slow: 420ms;
+}
