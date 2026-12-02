@@ -14,6 +14,13 @@
  * (backed by heater feedback in the telemetry) means that.
  */
 export type CommandType = 'heater.start' | 'heater.stop';
+// Future, e.g. with a central-locking relay and a remote-start module:
+//   'locks.lock' | 'locks.unlock' | 'engine.start' | 'engine.stop'
+
+/** What a command acts on: the part before the dot. One command per domain can run at a time. */
+export type CommandDomain = CommandType extends `${infer D}.${string}` ? D : never;
+
+export const commandDomain = (type: CommandType) => type.split('.')[0] as CommandDomain;
 
 export type CommandStatus = 'pending' | 'sent' | 'acknowledged' | 'completed' | 'failed' | 'timeout';
 

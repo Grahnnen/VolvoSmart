@@ -1,19 +1,54 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { car945 } from './model945';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { car945, shutPose, type CarPose } from './model945';
 import { PLATE_BOX, renderCar, type RGB } from './renderCar';
+import type { Opening } from '../../types';
 
 export type CarMode = 'idle' | 'heating' | 'pending' | 'offline';
 
 const WIDTH = 360;
-const HEIGHT = 210;
-const PITCH = 0.26;
+const HEIGHT = 250;
+const SCALE = 64;
+const CENTER_Y = 0.43;
+const PITCH = 0.24;
 const START_YAW = -0.62; // three-quarter front view
 const GLASS: Record<CarMode, RGB> = {
-  idle: [24, 28, 33],
-  offline: [24, 28, 33],
-  pending: [30, 38, 48],
-  heating: [74, 44, 26],
+  idle: [22, 26, 31],
+  offline: [22, 26, 31],
+  pending: [28, 36, 46],
+  heating: [92, 52, 28],
 };
+const ACCENT: RGB = [214, 140, 84];
+const SWING_MS = 750;
+
+/** Eases the opening amounts towards the target pose, so doors swing instead of jumping. */
+function useAnimatedPose(target: CarPose): CarPose {
+  const [open, setOpen] = useState(target.open);
+  const current = useRef(target.open);
+
+  useEffect(() => {
+    const from = { ...current.current };
+    const ids = new Set([...Object.keys(from), ...Object.keys(target.open)]) as Set<Opening>;
+    const start = performance.now();
+    let frame = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / SWING_MS);
+      const e = 1 - Math.pow(1 - k, 3);
+      const next: CarPose['open'] = {};
+      ids.forEach((id) => {
+        const v = (from[id] ?? 0) + ((target.open[id] ?? 0) - (from[id] ?? 0)) * e;
+        if (v > 0.001) next[id] = v;
+      });
+      current.current = next;
+      setOpen(next);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+    // Restart only when the target amounts change.
+  }, [JSON.stringify(target.open)]);
+
+  return useMemo(() => ({ open, highlight: target.highlight }), [open, target.highlight]);
+}
 
 /** Swedish number plate drawn in plate millimetres; the transform puts it onto the 3D plate. */
 function NumberPlate({ transform, registration }: { transform: string; registration?: string | null }) {
@@ -46,27 +81,46 @@ function NumberPlate({ transform, registration }: { transform: string; registrat
   );
 }
 
-/** Interactive 3D overview of the car. Drag horizontally to rotate. */
+/** Interactive 3D overview of the car. Drag horizontally to rotate, double-tap to reset. */
 export function CarViewer({
   paint,
   mode,
   label,
   registration,
+  pose: targetPose = shutPose,
 }: {
   paint: RGB;
   mode: CarMode;
   label: string;
   /** Shown on the number plates, e.g. "ABC 123". */
   registration?: string | null;
+  /** Open doors and highlighted parts, as reported by the car. */
+  pose?: CarPose;
 }) {
+  const pose = useAnimatedPose(targetPose);
   const [yaw, setYaw] = useState(START_YAW);
   const drag = useRef<{ x: number; t: number } | null>(null);
   const velocity = useRef(0);
   const frame = useRef(0);
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const id = (name: string) => `${uid}-${name}`;
+  const url = (name: string) => `url(#${id(name)})`;
 
-  const { polys, floor, shadow } = useMemo(
-    () => renderCar(car945, { yaw, pitch: PITCH, paint, glass: GLASS[mode], width: WIDTH, height: HEIGHT, scale: 60 }),
-    [yaw, paint, mode],
+  const car = useMemo(
+    () =>
+      renderCar(car945, {
+        yaw,
+        pitch: PITCH,
+        paint,
+        glass: GLASS[mode],
+        width: WIDTH,
+        height: HEIGHT,
+        scale: SCALE,
+        centerY: CENTER_Y,
+        pose,
+        accent: ACCENT,
+      }),
+    [yaw, paint, mode, pose],
   );
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -111,18 +165,69 @@ export function CarViewer({
       <div className="car__glow" aria-hidden="true" />
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}>
         <defs>
-          <filter id="car-shadow" x="-30%" y="-60%" width="160%" height="220%">
-            <feGaussianBlur stdDeviation="7" />
+          <radialGradient id={id('floor')} cx="50%" cy="50%" r="50%">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.08" />
+            <stop offset="0.55" stopColor="#fff" stopOpacity="0.025" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </radialGradient>
+          <filter id={id('blur-lg')} x="-30%" y="-80%" width="160%" height="260%">
+            <feGaussianBlur stdDeviation="9" />
           </filter>
+          <filter id={id('blur-sm')} x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+          <linearGradient id={id('fade')} gradientUnits="userSpaceOnUse" x1="0" y1={car.floorY - 25} x2="0" y2={car.floorY + 50}>
+            <stop offset="0" stopColor="#fff" stopOpacity="0.6" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+          <mask id={id('reflect')} maskUnits="userSpaceOnUse" x="0" y="0" width={WIDTH} height={HEIGHT}>
+            <rect x="0" y="0" width={WIDTH} height={HEIGHT} fill={url('fade')} />
+          </mask>
+          {car.polys.map(
+            (p) =>
+              p.gradient && (
+                <linearGradient
+                  key={p.gradient.id}
+                  id={id(p.gradient.id)}
+                  gradientUnits="userSpaceOnUse"
+                  x1={p.gradient.x1}
+                  y1={p.gradient.y1}
+                  x2={p.gradient.x2}
+                  y2={p.gradient.y2}
+                >
+                  {p.gradient.stops.map(([offset, color]) => (
+                    <stop key={offset} offset={offset} stopColor={color} />
+                  ))}
+                </linearGradient>
+              ),
+          )}
         </defs>
-        <polygon className="car__floor" points={floor} />
-        <polygon points={shadow} fill="#000" opacity="0.7" filter="url(#car-shadow)" />
-        {polys.map((p) => (
-          <Fragment key={p.key}>
-            <polygon points={p.points} fill={p.fill} stroke={p.fill} strokeWidth="0.6" strokeLinejoin="round" />
-            {p.plateTransform && <NumberPlate transform={p.plateTransform} registration={registration} />}
-          </Fragment>
+
+        <polygon points={car.floor} fill={url('floor')} />
+        <g mask={url('reflect')} opacity="0.3">
+          {car.reflection.map((p) => (
+            <polygon key={p.key} points={p.points} fill={p.fill} stroke={p.fill} strokeWidth="0.5" strokeLinejoin="round" />
+          ))}
+        </g>
+        <polygon points={car.shadow} fill="#000" opacity="0.75" filter={url('blur-lg')} />
+        {car.contacts.map((c, i) => (
+          <polygon key={i} points={c} fill="#000" opacity="0.9" filter={url('blur-sm')} />
         ))}
+        {car.polys.map((p) => {
+          const fill = p.gradient ? url(p.gradient.id) : p.fill;
+          return (
+            <Fragment key={p.key}>
+              <polygon
+                points={p.points}
+                fill={fill}
+                stroke={p.stroke ?? fill}
+                strokeWidth={p.stroke ? 0.5 : 0.6}
+                strokeLinejoin="round"
+              />
+              {p.plateTransform && <NumberPlate transform={p.plateTransform} registration={registration} />}
+            </Fragment>
+          );
+        })}
       </svg>
     </div>
   );

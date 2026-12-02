@@ -23,7 +23,7 @@ export function CommandProgress({ command, onDismiss }: { command: CommandRecord
   return (
     <div className={`cmd${failed ? ' cmd--failed' : ''}`} aria-live="polite">
       <div className="cmd__head">
-        <span className="eyebrow">{verb(command)} command</span>
+        <span className="cmd__title">{verb(command)} command</span>
         {!active && (
           <button className="icon-btn" onClick={onDismiss} aria-label="Dismiss">
             <Icon name="close" size={16} />

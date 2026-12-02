@@ -267,6 +267,19 @@ export class MockVehicleApi implements VehicleApi {
     }
 
     if (this.sim.apiUnavailable) return; // backend down: no events reach the app
+    s.body = this.sim.bodyModule
+      ? {
+          locks: this.sim.unlocked || this.sim.driverDoorOpen || this.sim.tailgateOpen ? 'unlocked' : 'locked',
+          openings: {
+            frontLeft: this.sim.driverDoorOpen,
+            frontRight: false,
+            rearLeft: false,
+            rearRight: false,
+            tailgate: this.sim.tailgateOpen,
+          },
+          updatedAt: t,
+        }
+      : null;
     this.emit({ type: 'snapshot', snapshot: structuredClone(s) });
     this.emit({ type: 'devices', devices: structuredClone(this.devices) });
   }

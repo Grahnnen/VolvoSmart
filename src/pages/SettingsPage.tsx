@@ -12,18 +12,30 @@ const standalone =
   window.matchMedia('(display-mode: standalone)').matches ||
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
+type Simulation = NonNullable<ReturnType<typeof useVehicle>['simulation']>;
+type SimFlag = { [K in keyof Simulation['settings']]: Simulation['settings'][K] extends boolean ? K : never }[keyof Simulation['settings']];
+
+function SimToggle({ sim, field, label, hint }: { sim: Simulation; field: SimFlag; label: string; hint?: string }) {
+  return (
+    <ListRow
+      label={label}
+      hint={hint}
+      trailing={<Toggle label={label} checked={sim.settings[field]} onChange={(v) => sim.update({ [field]: v })} />}
+    />
+  );
+}
+
 export function SettingsPage() {
-  const { snapshot, devices, vehicleName, setVehicleName, paintId, setPaintId, apiLabel, simulation, browserOnline, error } = useVehicle();
+  const { snapshot, vehicleName, setVehicleName, paintId, setPaintId, apiLabel, simulation, browserOnline, error } = useVehicle();
   const { session, logout } = useAuth();
   const [name, setName] = useState(vehicleName);
   const now = useNow();
-  const gateway = devices.find((d) => d.kind === 'gateway');
 
   const saveName = () => setVehicleName(name.trim());
 
   return (
     <div className="page">
-      <PageHeader eyebrow="Settings" title="Settings" />
+      <PageHeader title="Settings" />
 
       <Section title="Vehicle">
         <label className="field">
@@ -54,11 +66,6 @@ export function SettingsPage() {
             ))}
           </div>
         </div>
-        <List>
-          <ListRow label="Model" value={snapshot ? `${snapshot.vehicle.model} · ${snapshot.vehicle.modelYear}` : '–'} />
-          <ListRow label="Registration" value={snapshot?.vehicle.registration ?? '–'} />
-          <ListRow label="Vehicle ID" value={snapshot?.vehicle.id ?? '–'} />
-        </List>
       </Section>
 
       <Section title="Connection">
@@ -73,16 +80,10 @@ export function SettingsPage() {
         </List>
       </Section>
 
-      <Section title="Gateway">
-        <List>
-          <ListRow label="Hardware" hint={gateway?.hardware ?? '–'} />
-          <ListRow label="Firmware" value={gateway?.firmware ?? '–'} />
-        </List>
-      </Section>
-
-      <Section title="Application">
+      <Section title="About">
         <List>
           <ListRow label="Version" value={__APP_VERSION__} />
+          <ListRow label="Vehicle ID" value={snapshot?.vehicle.id ?? '–'} />
           <ListRow label="Build" value={import.meta.env.MODE} />
           <ListRow label="Display" value={standalone ? 'Home screen app' : 'Browser'} />
         </List>
@@ -107,7 +108,6 @@ export function SettingsPage() {
       <Section title="Coming later">
         <List>
           <ListRow label="Notifications" hint="Heater started, low battery, connection lost" trailing={<FutureTag>Planned</FutureTag>} muted />
-          <ListRow label="Heater run time" hint="Default duration per start" trailing={<FutureTag>Planned</FutureTag>} muted />
           <ListRow label="Units" hint="°C / °F" trailing={<FutureTag>Planned</FutureTag>} muted />
         </List>
       </Section>
@@ -148,6 +148,17 @@ export function SettingsPage() {
                 />
               }
             />
+          </List>
+          <p className="section__footnote">Preview of a future locking and door-sense module.</p>
+          <List>
+            <SimToggle sim={simulation} field="bodyModule" label="Locking module installed" hint="Car reports locks and doors" />
+            {simulation.settings.bodyModule && (
+              <>
+                <SimToggle sim={simulation} field="unlocked" label="Unlocked" />
+                <SimToggle sim={simulation} field="driverDoorOpen" label="Driver's door open" />
+                <SimToggle sim={simulation} field="tailgateOpen" label="Tailgate open" />
+              </>
+            )}
           </List>
         </Section>
       )}

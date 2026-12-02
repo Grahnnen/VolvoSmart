@@ -3,7 +3,6 @@ import { AppBanners } from '../components/AppBanners';
 import { ErrorView, LoadingView } from '../components/StateViews';
 import { TabBar } from '../components/TabBar';
 import { ClimatePage } from '../pages/ClimatePage';
-import { DevicesPage } from '../pages/DevicesPage';
 import { HomePage } from '../pages/HomePage';
 import { SettingsPage } from '../pages/SettingsPage';
 import { VehiclePage } from '../pages/VehiclePage';
@@ -14,7 +13,6 @@ const pages: Record<RouteId, () => JSX.Element | null> = {
   home: HomePage,
   climate: ClimatePage,
   vehicle: VehiclePage,
-  devices: DevicesPage,
   settings: SettingsPage,
 };
 

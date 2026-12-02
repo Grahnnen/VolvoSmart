@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useVehicle } from '../../state/VehicleProvider';
-import { getHeaterView, remainingMinutes } from '../../state/heaterView';
+import { getHeaterView, runningMinutes } from '../../state/heaterView';
 import type { CommandType } from '../../types';
 import { useNow } from '../../utils/useNow';
 import { ConfirmSheet } from '../ConfirmSheet';
@@ -10,15 +10,19 @@ import { ConfirmSheet } from '../ConfirmSheet';
  * request flow and the confirmation sheets. Used by the big heater dial
  * and by the Home shortcut so both behave identically.
  */
+export type HeaterFlow = ReturnType<typeof useHeaterFlow>;
+
 export function useHeaterFlow() {
-  const { snapshot, heaterCommand, sendHeaterCommand, dismissCommand } = useVehicle();
+  const { snapshot, commands, sendCommand, dismissCommand: dismiss } = useVehicle();
+  const heaterCommand = commands.heater ?? null;
+  const dismissCommand = useCallback(() => dismiss('heater'), [dismiss]);
   const [confirm, setConfirm] = useState<CommandType | null>(null);
   const now = useNow(10_000);
 
   const heater = snapshot?.heater;
   const online = snapshot?.connectivity.status === 'online';
   const view = getHeaterView(heater, heaterCommand, online);
-  const remaining = heater ? remainingMinutes(heater, now) : null;
+  const elapsed = heater ? runningMinutes(heater, now) : null;
 
   // A confirmed command clears itself; failures stay until dismissed.
   useEffect(() => {
@@ -29,7 +33,8 @@ export function useHeaterFlow() {
 
   const close = () => setConfirm(null);
   const run = () => {
-    if (confirm) void sendHeaterCommand(confirm);
+    // No run time is sent: the heater's own built-in timer decides when it stops.
+    if (confirm) void sendCommand(confirm);
     close();
   };
 
@@ -49,7 +54,7 @@ export function useHeaterFlow() {
         onCancel={close}
       >
         <p>
-          The heater will run for <strong>{heater?.runTimeMinutes ?? 30} minutes</strong> and then stop automatically.
+          The heater runs until its own timer switches it off. You can stop it here at any time.
         </p>
         <p className="muted">Only use the heater with the vehicle parked outdoors or in a well-ventilated area.</p>
       </ConfirmSheet>
@@ -68,7 +73,7 @@ export function useHeaterFlow() {
 
   return {
     view,
-    remaining,
+    elapsed,
     online,
     snapshot,
     command: heaterCommand,

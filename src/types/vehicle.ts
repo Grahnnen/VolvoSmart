@@ -56,6 +56,23 @@ export interface VehicleInfo {
   registration: string | null;
 }
 
+/** Everything on the car that can open. Left is the driver's side (Swedish car). */
+export type Opening = 'frontLeft' | 'frontRight' | 'rearLeft' | 'rearRight' | 'tailgate' | 'bonnet';
+
+export type LockState = 'locked' | 'unlocked' | 'unknown';
+
+/**
+ * Body state from a future central-locking / door-sense module.
+ * Like the heater, it only ever reflects what the car reports (door switches,
+ * lock motor feedback), never what the app asked for.
+ */
+export interface BodyState {
+  locks: LockState;
+  /** true = open. Openings the module cannot sense are left out. */
+  openings: Partial<Record<Opening, boolean>>;
+  updatedAt: string | null;
+}
+
 export interface VehicleSnapshot {
   vehicle: VehicleInfo;
   connectivity: Connectivity;
@@ -67,4 +84,6 @@ export interface VehicleSnapshot {
   batteryVoltage: Reading;
   /** Future GPS module – null until hardware exists. */
   position: GeoPosition | null;
+  /** Future locking / door-sense module – null or missing until hardware exists. */
+  body?: BodyState | null;
 }

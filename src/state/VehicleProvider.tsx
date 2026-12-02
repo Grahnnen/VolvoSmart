@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { MockVehicleApi, type VehicleApi } from '../services';
 import type { SimulationSettings } from '../services/mock/simulationSettings';
-import type { CommandRecord, CommandType, Device, VehicleSnapshot } from '../types';
-import { isCommandActive, LOCAL_COMMAND_PREFIX } from '../types';
+import type { CommandDomain, CommandRecord, CommandRequest, CommandType, Device, VehicleSnapshot } from '../types';
+import { commandDomain, isCommandActive, LOCAL_COMMAND_PREFIX } from '../types';
 import { usePreference } from './preferences';
 import { DEFAULT_PAINT } from '../components/car/paints';
 
@@ -16,15 +16,16 @@ export interface VehicleContextValue {
   error: string | null;
   /** Browser has network access. */
   browserOnline: boolean;
-  /** Most recent heater command (active or finished, until dismissed). */
-  heaterCommand: CommandRecord | null;
+  /** Most recent command per domain (heater, later locks, engine…), active or finished until dismissed. */
+  commands: Partial<Record<CommandDomain, CommandRecord>>;
   vehicleName: string;
   setVehicleName(name: string): void;
   /** Paint preset id for the 3D car (app-local preference). */
   paintId: string;
   setPaintId(id: string): void;
-  sendHeaterCommand(type: CommandType): Promise<void>;
-  dismissCommand(): void;
+  /** Sends a command unless one is already running in the same domain. */
+  sendCommand(type: CommandType, params?: CommandRequest['params']): Promise<void>;
+  dismissCommand(domain: CommandDomain): void;
   refresh(): Promise<void>;
   apiLabel: string;
   simulation: { settings: SimulationSettings; update(patch: Partial<SimulationSettings>): void } | null;
@@ -39,14 +40,19 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
   const [snapshot, setSnapshot] = useState<VehicleSnapshot | null>(null);
   const [devices, setDevices] = useState<Device[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [heaterCommand, setHeaterCommand] = useState<CommandRecord | null>(null);
+  const [commands, setCommands] = useState<Partial<Record<CommandDomain, CommandRecord>>>({});
   const [browserOnline, setBrowserOnline] = useState(() => navigator.onLine);
   const [vehicleName, setVehicleName] = usePreference('vehicleName', '');
   const [paintId, setPaintId] = usePreference('paint', DEFAULT_PAINT);
   const mock = api instanceof MockVehicleApi ? api : null;
   const [simSettings, setSimSettings] = useState(() => mock?.getSimulation() ?? null);
-  const commandRef = useRef<CommandRecord | null>(null);
-  commandRef.current = heaterCommand;
+  const commandsRef = useRef(commands);
+  commandsRef.current = commands;
+  const putCommand = useCallback((c: CommandRecord) => {
+    const domain = commandDomain(c.type);
+    commandsRef.current = { ...commandsRef.current, [domain]: c };
+    setCommands(commandsRef.current);
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
@@ -70,8 +76,8 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
         setError(null);
       } else if (event.type === 'devices') {
         setDevices(event.devices);
-      } else if (event.type === 'command' && event.command.id === commandRef.current?.id) {
-        setHeaterCommand(event.command);
+      } else if (event.type === 'command' && commandsRef.current[commandDomain(event.command.type)]?.id === event.command.id) {
+        putCommand(event.command);
       }
     });
     const timer = setInterval(() => void refresh(), REFRESH_INTERVAL_MS);
@@ -82,7 +88,7 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
       clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [api, refresh]);
+  }, [api, refresh, putCommand]);
 
   useEffect(() => {
     const on = () => {
@@ -98,20 +104,16 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
     };
   }, [refresh]);
 
-  const sendHeaterCommand = useCallback(
-    async (type: CommandType) => {
-      if (isCommandActive(commandRef.current)) return;
+  const sendCommand = useCallback(
+    async (type: CommandType, params?: CommandRequest['params']) => {
+      if (isCommandActive(commandsRef.current[commandDomain(type)])) return;
       const t = new Date().toISOString();
       const local: CommandRecord = { id: `${LOCAL_COMMAND_PREFIX}${Date.now()}`, type, status: 'pending', createdAt: t, updatedAt: t };
-      setHeaterCommand(local);
-      commandRef.current = local;
+      putCommand(local);
       try {
-        const params = type === 'heater.start' && snapshot ? { runTimeMinutes: snapshot.heater.runTimeMinutes } : undefined;
-        const sent = await api.sendCommand({ type, params });
-        commandRef.current = sent;
-        setHeaterCommand(sent);
+        putCommand(await api.sendCommand({ type, params }));
       } catch (e) {
-        setHeaterCommand({
+        putCommand({
           ...local,
           status: 'failed',
           updatedAt: new Date().toISOString(),
@@ -119,10 +121,16 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
         });
       }
     },
-    [api, snapshot],
+    [api, putCommand],
   );
 
-  const dismissCommand = useCallback(() => setHeaterCommand((c) => (isCommandActive(c) ? c : null)), []);
+  const dismissCommand = useCallback((domain: CommandDomain) => {
+    if (isCommandActive(commandsRef.current[domain])) return;
+    const next = { ...commandsRef.current };
+    delete next[domain];
+    commandsRef.current = next;
+    setCommands(next);
+  }, []);
 
   const value = useMemo<VehicleContextValue>(
     () => ({
@@ -131,12 +139,12 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
       devices,
       error,
       browserOnline,
-      heaterCommand,
+      commands,
       vehicleName: vehicleName.trim() || snapshot?.vehicle.name || 'Volvo 945',
       setVehicleName,
       paintId,
       setPaintId,
-      sendHeaterCommand,
+      sendCommand,
       dismissCommand,
       refresh,
       apiLabel: api.label,
@@ -152,7 +160,7 @@ export function VehicleProvider({ api, children }: { api: VehicleApi; children: 
             }
           : null,
     }),
-    [status, snapshot, devices, error, browserOnline, heaterCommand, vehicleName, setVehicleName, paintId, setPaintId, sendHeaterCommand, dismissCommand, refresh, api, mock, simSettings],
+    [status, snapshot, devices, error, browserOnline, commands, vehicleName, setVehicleName, paintId, setPaintId, sendCommand, dismissCommand, refresh, api, mock, simSettings],
   );
 
   return <VehicleContext.Provider value={value}>{children}</VehicleContext.Provider>;

@@ -9,7 +9,6 @@ export const routes = [
   { id: 'home', label: 'Home', icon: 'home' },
   { id: 'climate', label: 'Climate', icon: 'flame' },
   { id: 'vehicle', label: 'Vehicle', icon: 'car' },
-  { id: 'devices', label: 'Devices', icon: 'devices' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ] as const satisfies readonly { id: string; label: string; icon: IconName }[];
 

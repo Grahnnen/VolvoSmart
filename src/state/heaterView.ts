@@ -81,8 +81,8 @@ export function getHeaterView(heater: HeaterState | undefined, command: CommandR
   }
 }
 
-export function remainingMinutes(heater: HeaterState, now = Date.now()): number | null {
+/** Minutes the heater has been running, from its own feedback; null when it is not running. */
+export function runningMinutes(heater: HeaterState, now = Date.now()): number | null {
   if (heater.state !== 'running' || !heater.runningSince) return null;
-  const end = new Date(heater.runningSince).getTime() + heater.runTimeMinutes * 60_000;
-  return Math.min(heater.runTimeMinutes, Math.max(0, Math.ceil((end - now) / 60_000)));
+  return Math.max(0, Math.floor((now - new Date(heater.runningSince).getTime()) / 60_000));
 }

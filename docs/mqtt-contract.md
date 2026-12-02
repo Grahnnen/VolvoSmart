@@ -10,7 +10,7 @@ Nothing in the app or API changes: the link only reports into `VehicleHub`.
 
 | Topic | Direction | QoS | Payload |
 | --- | --- | --- | --- |
-| `volvosmart/{id}/cmd` | server → car | 1 | `{"id":"…","type":"heater.start","params":{"runTimeMinutes":30}}` |
+| `volvosmart/{id}/cmd` | server → car | 1 | `{"id":"…","type":"heater.start"}` |
 | `volvosmart/{id}/cmd/ack` | car → server | 1 | `{"id":"…","status":"acknowledged"}` or `{"id":"…","status":"failed","message":"…"}` |
 | `volvosmart/{id}/telemetry` | car → server | 1 | see below, every 30–60 s and immediately on any heater change |
 | `volvosmart/{id}/status` | car → server | 1, retained | `"online"`; Last Will `"offline"` |
@@ -33,7 +33,7 @@ Telemetry maps 1:1 to `VehicleTelemetry` in `backend/VolvoSmart.Api/Vehicle/Vehi
 
 - **`heater` must come from real feedback** (heater status line / relay sense), never from "I switched the relay".
   `VehicleHub` completes a start command only when telemetry says `running`.
-- **The gateway enforces the run time itself** and switches the heater off when it ends, even without connection.
+- **The heater's own timer decides when it stops.** The app sends no run time; the gateway only reports when the heater switches off.
 - **Ignore duplicate command ids** (QoS 1 can redeliver).
 - **Reject commands older than ~60 s** (e.g. queued while out of coverage).
 - The original heater timer must keep working; the relay is in parallel (see Devices page).
@@ -49,3 +49,7 @@ The phone reaches the Pi through Tailscale, but an ESP32 on LTE cannot run Tails
 
 Either way: TLS with certificate verification on the ESP32, unique credentials per device, ACL so the car can
 only publish to its own topics and only subscribe to its own `cmd`.
+
+## Later: locks, doors, remote start
+
+See [extending.md](extending.md) for how new command types and a `body` telemetry block are added.

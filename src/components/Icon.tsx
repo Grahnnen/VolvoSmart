@@ -29,6 +29,8 @@ const paths = {
   check: 'm5 12.5 4.5 4.5L19 7.5',
   lock: 'M7.5 11V8a4.5 4.5 0 0 1 9 0v3M5.5 11h13v9.5h-13zM12 14.5v2.5',
   close: 'M6 6l12 12M18 6 6 18',
+  stop: 'M8 8h8v8H8z',
+  unlock: 'M7.5 11V8a4.5 4.5 0 0 1 8.6-1.9M5.5 11h13v9.5h-13zM12 14.5v2.5',
 } as const;
 
 export type IconName = keyof typeof paths;

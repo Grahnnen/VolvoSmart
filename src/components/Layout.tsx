@@ -2,12 +2,12 @@ import type { ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
 
 /** Page heading used by every screen except Home. */
-export function PageHeader({ eyebrow, title, aside }: { eyebrow?: string; title: string; aside?: ReactNode }) {
+export function PageHeader({ title, subtitle, aside }: { title: string; subtitle?: ReactNode; aside?: ReactNode }) {
   return (
     <header className="page-header">
       <div>
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="page-title">{title}</h1>
+        {subtitle && <p className="page-header__sub">{subtitle}</p>}
       </div>
       {aside}
     </header>
@@ -58,32 +58,6 @@ export function ListRow({
       {value !== undefined && <span className="row__value">{value}</span>}
       {trailing}
     </li>
-  );
-}
-
-/** Large numeric readout. */
-export function Metric({
-  label,
-  value,
-  unit,
-  hint,
-  placeholder = false,
-}: {
-  label: string;
-  value: string;
-  unit?: string;
-  hint?: ReactNode;
-  placeholder?: boolean;
-}) {
-  return (
-    <div className={`metric${placeholder ? ' metric--placeholder' : ''}`}>
-      <span className="eyebrow">{label}</span>
-      <span className="metric__value">
-        {value}
-        {unit && value !== '–' && <span className="metric__unit">{unit}</span>}
-      </span>
-      {hint && <span className="metric__hint">{hint}</span>}
-    </div>
   );
 }
 

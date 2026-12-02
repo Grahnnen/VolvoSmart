@@ -115,7 +115,8 @@ backend/
     Domain/Models.cs  DTOs matching src/types
   VolvoSmart.Api.Tests/  Integration tests
 deploy/         publish.ps1 (Windows → release), install.sh, systemd unit, `volvosmart` CLI wrapper
-docs/           raspberry-pi.md (hosting guide), mqtt-contract.md (connecting the real car)
+docs/           raspberry-pi.md (hosting guide), mqtt-contract.md (connecting the real car),
+                extending.md (adding locks, doors, remote start)
 ```
 
 ## API

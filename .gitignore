@@ -7,3 +7,4 @@ bin
 obj
 backend/VolvoSmart.Api/data
 backend/VolvoSmart.Api/wwwroot
+*.tsbuildinfo
