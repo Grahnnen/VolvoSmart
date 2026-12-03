@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CarViewer } from '../components/car/CarViewer';
+import { CarViewer, frostAt } from '../components/car/CarViewer';
 import { paintById } from '../components/car/paints';
 import { ConnectivityBadge } from '../components/ConnectivityBadge';
 import { deviceCatalog, deviceStatusView } from '../components/deviceCatalog';
@@ -43,8 +43,9 @@ export function VehiclePage() {
       <CarViewer
         paint={paintById(paintId).rgb}
         mode={!online ? 'offline' : snapshot.heater.state === 'running' ? 'heating' : 'idle'}
-        label={`${vehicleName}, 3D view. Drag to rotate.`}
+        label={`${vehicleName}, 3D view`}
         registration={snapshot.vehicle.registration}
+        frost={frostAt(snapshot.interiorTemperature.value)}
         pose={carPose({ snapshot, online, heater })}
       />
 

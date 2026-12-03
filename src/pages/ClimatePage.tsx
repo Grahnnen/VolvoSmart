@@ -7,11 +7,6 @@ import { useNow } from '../utils/useNow';
 
 const RING = 2 * Math.PI * 92;
 
-const exampleSchedules = [
-  { id: 1, label: 'Weekday departure', time: '07:15', days: 'Mon – Fri' },
-  { id: 2, label: 'Weekend', time: '09:30', days: 'Sat, Sun' },
-];
-
 export function ClimatePage() {
   const heater = useHeaterFlow();
   const now = useNow();
@@ -82,11 +77,9 @@ export function ClimatePage() {
         </List>
       </Section>
 
-      <Section title="Schedules" note={<FutureTag />}>
+      <Section title="Schedules">
         <List>
-          {exampleSchedules.map((s) => (
-            <ListRow key={s.id} icon="calendar" label={s.label} hint={s.days} value={`Ready ${s.time}`} muted />
-          ))}
+          <ListRow icon="calendar" label="Warm by departure time" value={<FutureTag>Planned</FutureTag>} muted />
         </List>
         <p className="section__footnote">
           Schedules will run on the VolvoSmart service, so they work even when your phone is offline.

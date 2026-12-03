@@ -1,15 +1,19 @@
 import { useMemo } from 'react';
 import { CommandProgress } from '../components/CommandProgress';
-import { ConnectivityBadge } from '../components/ConnectivityBadge';
 import { Icon } from '../components/Icon';
-import { CarViewer, type CarMode } from '../components/car/CarViewer';
+import { StatusDot } from '../components/StatusDot';
+import { CarViewer, frostAt, type CarMode } from '../components/car/CarViewer';
 import { paintById } from '../components/car/paints';
-import { HeaterButton } from '../components/heater/HeaterButton';
+import { heaterAction } from '../components/heater/HeaterButton';
 import { useHeaterFlow } from '../components/heater/useHeaterFlow';
 import { carPose, currentStatus, quickItems, type FeatureContext, type QuickItem } from '../features';
 import { useVehicle } from '../state/VehicleProvider';
-import { formatRelative } from '../utils/format';
+import { batteryHealth, formatReading, formatRelative } from '../utils/format';
 import { useNow } from '../utils/useNow';
+
+/** Resting voltage shown as an empty and a full bar. */
+const BATTERY_EMPTY = 11.6;
+const BATTERY_FULL = 12.8;
 
 export function HomePage() {
   const { snapshot, vehicleName, paintId } = useVehicle();
@@ -29,41 +33,60 @@ export function HomePage() {
   const running = snapshot.heater.state === 'running';
   const carMode: CarMode = !online ? 'offline' : heater.view.tone === 'pending' ? 'pending' : running ? 'heating' : 'idle';
 
+  const volts = snapshot.batteryVoltage.value;
+  const charge = volts == null ? 0 : Math.min(1, Math.max(0, (volts - BATTERY_EMPTY) / (BATTERY_FULL - BATTERY_EMPTY)));
+
+  // Battery has its own gauge in the hero; the heater tile is the one control.
+  const items = quickItems(ctx);
+  const heaterItem = items.find((q) => q.id === 'heater');
+  const tiles = items.filter((q) => q.id !== 'heater' && q.id !== 'battery');
+
   return (
     <div className="page page--home">
-      <header className="topbar">
-        <div>
-          <h1 className="topbar__title">{vehicleName}</h1>
-          <p className="topbar__sub">
-            {snapshot.vehicle.registration && <span className="plate">{snapshot.vehicle.registration}</span>}
-            <span>Updated {formatRelative(snapshot.connectivity.lastSeen, now).toLowerCase()}</span>
-          </p>
+      <section className="hero">
+        <h1 className="hero__title">{vehicleName}</h1>
+        <p className="hero__meta">
+          {snapshot.vehicle.registration && <span className="plate">{snapshot.vehicle.registration}</span>}
+          <span className="hero__online">
+            <StatusDot tone={online ? 'ok' : 'danger'} />
+            {online ? 'Online' : 'Offline'}
+          </span>
+        </p>
+
+        <div className={`gauge gauge--${batteryHealth(volts).tone}`}>
+          <Icon name="battery" size={18} />
+          <span className="gauge__value">{formatReading(snapshot.batteryVoltage, 1)} V</span>
+          <span className="gauge__bar" aria-hidden="true">
+            <span style={{ width: `${charge * 100}%` }} />
+          </span>
+          <span className="gauge__value">{batteryHealth(volts).label}</span>
         </div>
-        <ConnectivityBadge status={snapshot.connectivity.status} />
-      </header>
+        <p className="hero__updated">Updated {formatRelative(snapshot.connectivity.lastSeen, now).toLowerCase()}</p>
 
-      <CarViewer
-        paint={paintById(paintId).rgb}
-        mode={carMode}
-        label={`${vehicleName}, 3D view. Drag to rotate.`}
-        registration={snapshot.vehicle.registration}
-        pose={stablePose}
-      />
+        <CarViewer
+          paint={paintById(paintId).rgb}
+          mode={carMode}
+          label={`${vehicleName}, 3D view`}
+          registration={snapshot.vehicle.registration}
+          frost={frostAt(snapshot.interiorTemperature.value)}
+          pose={stablePose}
+        />
+      </section>
 
-      <nav className="quick" aria-label="Vehicle status">
-        {quickItems(ctx).map((q) => (
-          <QuickButton key={q.id} item={q} />
-        ))}
-      </nav>
-
-      {heater.command && <CommandProgress command={heater.command} onDismiss={heater.dismissCommand} />}
-
-      <section className={`dock dock--${status.tone}`} aria-live="polite">
-        <div className="dock__text">
-          <p className="dock__title">{status.headline}</p>
-          <p className="dock__detail">{status.detail}</p>
+      <section className={`panel panel--${status.tone}`}>
+        <div className="panel__head" aria-live="polite">
+          <p className="panel__title">{status.headline}</p>
+          <p className="panel__detail">{status.detail}</p>
         </div>
-        <HeaterButton flow={heater} round />
+
+        {heater.command && <CommandProgress command={heater.command} onDismiss={heater.dismissCommand} />}
+
+        <nav className="tiles" aria-label="Controls">
+          <HeaterTile flow={heater} value={heaterItem?.value ?? ''} />
+          {tiles.map((q) => (
+            <LinkTile key={q.id} item={q} />
+          ))}
+        </nav>
       </section>
 
       {heater.sheets}
@@ -71,17 +94,37 @@ export function HomePage() {
   );
 }
 
-function QuickButton({ item }: { item: QuickItem }) {
+function HeaterTile({ flow, value }: { flow: ReturnType<typeof useHeaterFlow>; value: string }) {
+  const a = heaterAction(flow);
+  const on = a.stop && !a.pending;
+  return (
+    <button
+      className={`tile tile--control${on ? ' is-on' : ''}${a.pending ? ' is-pending' : ''}`}
+      disabled={a.disabled}
+      onClick={a.onClick}
+      aria-label={a.label}
+    >
+      <span className="tile__icon">
+        {a.pending ? <span className="spinner spinner--sm" aria-hidden="true" /> : <Icon name="flame" size={22} />}
+      </span>
+      <span className="tile__label">Heater</span>
+      <span className="tile__value">{a.pending ? flow.view.title : value}</span>
+    </button>
+  );
+}
+
+function LinkTile({ item }: { item: QuickItem }) {
   return (
     <a
-      className={`quick__item${item.tone && item.tone !== 'default' ? ` is-${item.tone}` : ''}`}
+      className={`tile${item.tone && item.tone !== 'default' ? ` is-${item.tone}` : ''}`}
       href={item.href}
       aria-label={`${item.label}: ${item.value}`}
     >
-      <span className="quick__icon">
-        <Icon name={item.icon} size={20} />
+      <span className="tile__icon">
+        <Icon name={item.icon} size={22} />
       </span>
-      <span className="quick__value">{item.value}</span>
+      <span className="tile__label">{item.label}</span>
+      <span className="tile__value">{item.value}</span>
     </a>
   );
 }

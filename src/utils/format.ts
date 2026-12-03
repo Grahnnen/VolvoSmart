@@ -22,11 +22,11 @@ export function formatReading(r: Reading | null | undefined, decimals = 1): stri
   return r.value.toFixed(decimals);
 }
 
-/** Rough resting-voltage interpretation for a 12 V lead-acid battery. */
+/** Resting voltage of a 70 Ah AGM battery: about 12.8 V full, 12.5 V three quarters, 12.2 V half. */
 export function batteryHealth(volts: number | null | undefined): { label: string; tone: 'good' | 'fair' | 'low' | 'unknown' } {
   if (volts == null) return { label: 'No reading', tone: 'unknown' };
-  if (volts >= 12.4) return { label: 'Good', tone: 'good' };
-  if (volts >= 12.1) return { label: 'Fair', tone: 'fair' };
+  if (volts >= 12.5) return { label: 'Good', tone: 'good' };
+  if (volts >= 12.2) return { label: 'Fair', tone: 'fair' };
   return { label: 'Low', tone: 'low' };
 }
 

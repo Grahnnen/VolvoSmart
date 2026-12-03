@@ -1,24 +1,24 @@
-/* VolvoSmart design tokens – Scandinavian, dark, restrained. */
+/* VolvoSmart design tokens: an ink-tinted neutral ramp and one warm accent (heat). */
 :root {
   color-scheme: dark;
 
   /* Surfaces */
-  --bg: #0b0c0e;
-  --bg-raised: #121316;
-  --surface: #16171a;
-  --surface-2: #1d1f23;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.12);
+  --bg: #0a0c10;
+  --bg-raised: #10131a;
+  --surface: #141821;
+  --surface-2: #1b1f29;
+  --line: rgba(238, 240, 245, 0.07);
+  --line-strong: rgba(238, 240, 245, 0.11);
 
   /* Text */
-  --text: #eceef1;
-  --text-2: #a3a8af;
-  --text-3: #686d75;
+  --text: #eef0f5;
+  --text-2: #a3a9b8;
+  --text-3: #7a8296;
 
   /* Metal */
   --metal-hi: #e4e7eb;
   --metal-lo: #7b8188;
-  --metal: linear-gradient(180deg, var(--metal-hi), var(--metal-lo));
+  --metal: var(--metal-hi);
 
   /* Accents – used sparingly */
   --heat: #d68c54;
@@ -37,8 +37,8 @@
   --gutter: 20px;
   --max: 560px;
   --radius: 14px;
-  --radius-lg: 22px;
-  --tabbar-h: 58px;
+  --radius-lg: 20px;
+  --tabbar-h: 56px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 

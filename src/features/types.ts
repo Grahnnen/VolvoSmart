@@ -19,7 +19,7 @@ export interface FeatureContext {
 
 export type QuickTone = 'default' | 'active' | 'warn';
 
-/** A round quick button on Home: icon, a short value, and where tapping it leads. */
+/** One figure in the row on Home: label, a short value, and where tapping it leads. */
 export interface QuickItem {
   id: string;
   icon: IconName;

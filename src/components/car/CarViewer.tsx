@@ -18,6 +18,13 @@ const GLASS: Record<CarMode, RGB> = {
   heating: [92, 52, 28],
 };
 const ACCENT: RGB = [214, 140, 84];
+/** Rime on the glass of a cold, parked car. */
+const FROST: RGB = [176, 192, 208];
+const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as RGB;
+
+/** How frosted the windows look: none at 8 °C and above, full at 0 °C and below. */
+export const frostAt = (celsius: number | null | undefined) =>
+  celsius == null ? 0 : Math.min(1, Math.max(0, (8 - celsius) / 8));
 const SWING_MS = 750;
 
 /** Eases the opening amounts towards the target pose, so doors swing instead of jumping. */
@@ -81,12 +88,16 @@ function NumberPlate({ transform, registration }: { transform: string; registrat
   );
 }
 
-/** Interactive 3D overview of the car. Drag horizontally to rotate, double-tap to reset. */
+/**
+ * Interactive 3D overview of the car. Drag horizontally to rotate, double-tap to reset.
+ * `frost` (0..1) frosts the windows while the car is cold and not being heated.
+ */
 export function CarViewer({
   paint,
   mode,
   label,
   registration,
+  frost = 0,
   pose: targetPose = shutPose,
 }: {
   paint: RGB;
@@ -94,6 +105,7 @@ export function CarViewer({
   label: string;
   /** Shown on the number plates, e.g. "ABC 123". */
   registration?: string | null;
+  frost?: number;
   /** Open doors and highlighted parts, as reported by the car. */
   pose?: CarPose;
 }) {
@@ -112,7 +124,7 @@ export function CarViewer({
         yaw,
         pitch: PITCH,
         paint,
-        glass: GLASS[mode],
+        glass: mode === 'idle' || mode === 'offline' ? mix(GLASS[mode], FROST, frost * 0.8) : GLASS[mode],
         width: WIDTH,
         height: HEIGHT,
         scale: SCALE,
@@ -120,7 +132,7 @@ export function CarViewer({
         pose,
         accent: ACCENT,
       }),
-    [yaw, paint, mode, pose],
+    [yaw, paint, mode, frost, pose],
   );
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);

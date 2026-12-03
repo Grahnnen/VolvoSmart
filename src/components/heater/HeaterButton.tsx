@@ -4,7 +4,7 @@ import type { useHeaterFlow } from './useHeaterFlow';
 type Flow = ReturnType<typeof useHeaterFlow>;
 
 /** What the one heater action is right now: start, stop, or nothing while a command runs. */
-function heaterAction({ view, online, requestStart, requestStop }: Flow) {
+export function heaterAction({ view, online, requestStart, requestStop }: Flow) {
   const pending = view.tone === 'pending';
   const stop = view.tone === 'active' || (!view.canStart && view.canStop);
   const disabled = pending || (!view.canStart && !view.canStop);
