@@ -10,10 +10,10 @@ Nothing in the app or API changes: the link only reports into `VehicleHub`.
 
 | Topic | Direction | QoS | Payload |
 | --- | --- | --- | --- |
-| `volvosmart/{id}/cmd` | server → car | 1 | `{"id":"…","type":"heater.start"}` |
+| `volvosmart/{id}/cmd` | server → car | 1 | `{"id":"…","type":"heater.start","issuedAt":1796300000}` (`heater.start` or `heater.stop`; `issuedAt` = unix seconds, optional) |
 | `volvosmart/{id}/cmd/ack` | car → server | 1 | `{"id":"…","status":"acknowledged"}` or `{"id":"…","status":"failed","message":"…"}` |
 | `volvosmart/{id}/telemetry` | car → server | 1 | see below, every 30–60 s and immediately on any heater change |
-| `volvosmart/{id}/status` | car → server | 1, retained | `"online"`; Last Will `"offline"` |
+| `volvosmart/{id}/status` | car → server | 1, retained | `"online"`, `"sleeping"` before deep sleep; Last Will `"offline"` |
 
 Telemetry maps 1:1 to `VehicleTelemetry` in `backend/VolvoSmart.Api/Vehicle/VehicleHub.cs`:
 
@@ -37,6 +37,20 @@ Telemetry maps 1:1 to `VehicleTelemetry` in `backend/VolvoSmart.Api/Vehicle/Vehi
 - **Ignore duplicate command ids** (QoS 1 can redeliver).
 - **Reject commands older than ~60 s** (e.g. queued while out of coverage).
 - The original heater timer must keep working; the relay is in parallel (see Devices page).
+
+## What the firmware (`firmware/`) does
+
+- **Ack failure messages:** `expired`, `battery_low` (ignition off and below 12.2 V), `busy`, `unknown_command`.
+- **Expiry needs both sides:** `issuedAt` is only checked when the command has it and the modem got network time.
+  The server should add `issuedAt`.
+- **Sleep:** after 3 days without ignition, or 5 minutes below 12.2 V, the car publishes `"sleeping"` (retained),
+  disconnects cleanly and powers the modem off. It wakes on ignition, or every 12 h for about 90 s.
+  Commands sent while it sleeps are lost (clean session). The server should treat `"sleeping"` as
+  "cannot reach the car now" instead of waiting for a timeout.
+- **The A7670 cannot retain its Last Will.** `"offline"` is only seen by clients subscribed at that moment, and the
+  retained value stays `"online"`. The server should also treat telemetry older than about 5 minutes as offline.
+- **Telemetry:** every 30 s while the heater runs or ignition is on, otherwise every 2 min. `ignition` is only
+  `on` or `off` (one input). `interiorTemperatureC` is `null` until a sensor is added.
 
 ## Open question: how the car reaches the broker securely
 
