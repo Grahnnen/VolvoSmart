@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#222">
+  <defs>
+    <g id="wago"><rect x="-8" y="-8" width="16" height="16" rx="2" fill="#f5b041" stroke="#7d5a12" stroke-width="1.2"/></g>
+    <g id="cgnd" stroke="#222" stroke-width="2" fill="none"><path d="M-10 0H10M-6 5H6M-2 10H2"/></g>
+    <g id="lgnd" stroke="#222" stroke-width="1.6" fill="none"><path d="M-9 0H9L0 9Z"/></g>
+  </defs>
+  <rect width="1200" height="900" fill="#fff"/>
+
+  <!-- Title -->
+  <text x="30" y="36" font-size="20" font-weight="600">VolvoSmart – kopplingsschema, utgåva 2</text>
+  <text x="30" y="58" fill="#555">Volvo 945 -97 · Flygmotor 091-B · LilyGO T-A7670E R2 With GPS</text>
+
+  <!-- ===== Constant +12 V, fuse, W1, USB socket ===== -->
+  <rect x="30" y="85" width="200" height="44" rx="6" fill="#fdecea" stroke="#c0392b"/>
+  <text x="40" y="103" font-weight="600">+12 V konstant</text>
+  <text x="40" y="120" font-size="11" fill="#555">gamla +12 V-punkten</text>
+  <path d="M230 107H290M334 107H392" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+  <rect x="290" y="99" width="44" height="16" rx="3" fill="#fff" stroke="#c0392b" stroke-width="2"/>
+  <path d="M294 107H330" stroke="#c0392b" stroke-width="1"/>
+  <text x="312" y="92" font-size="11" text-anchor="middle">Säkring 3 A</text>
+  <use href="#wago" x="400" y="107"/>
+  <text x="412" y="99" font-size="10">W1</text>
+  <path d="M408 107H470" stroke="#c0392b" stroke-width="2.5" fill="none"/>
+
+  <rect x="470" y="78" width="170" height="58" rx="6" fill="#f4f6f7" stroke="#555"/>
+  <text x="555" y="100" text-anchor="middle" font-weight="600">USB-uttag 12 V → 5 V</text>
+  <text x="555" y="118" text-anchor="middle" font-size="11" fill="#555">minst 2,4 A, utan display</text>
+  <path d="M520 136V152" stroke="#222" stroke-width="2.5" fill="none"/>
+  <use href="#cgnd" x="520" y="152"/>
+  <text x="534" y="162" font-size="10" fill="#555">− till chassijord (W2)</text>
+
+  <!-- USB cable to the board -->
+  <path d="M640 107H905V180" stroke="#555" stroke-width="5" fill="none" stroke-linejoin="round"/>
+  <text x="772" y="97" font-size="11" text-anchor="middle">USB-kabel till USB-C (data, kort)</text>
+
+  <!-- ===== Voltage divider ===== -->
+  <path d="M400 115V185H740V195" stroke="#c0392b" stroke-width="2" fill="none"/>
+  <rect x="732" y="195" width="16" height="40" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="756" y="219" font-size="11">100 kΩ</text>
+  <path d="M740 235V265" stroke="#222" stroke-width="1.6" fill="none"/>
+  <circle cx="740" cy="250" r="3.5" fill="#222"/>
+  <rect x="732" y="265" width="16" height="40" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="756" y="289" font-size="11">22 kΩ</text>
+  <path d="M740 305V316" stroke="#222" stroke-width="1.6" fill="none"/>
+  <use href="#lgnd" x="740" y="316"/>
+  <path d="M740 250H820" stroke="#2471a3" stroke-width="2" fill="none"/>
+  <text x="784" y="266" font-size="10" text-anchor="middle" fill="#2471a3">batterispänning</text>
+
+  <!-- ===== Car signals into the optoisolator ===== -->
+  <rect x="30" y="338" width="200" height="44" rx="6" fill="#fdecea" stroke="#c0392b"/>
+  <text x="40" y="356" font-weight="600">Tändningsplus (+15)</text>
+  <text x="40" y="373" font-size="11" fill="#555">12 V bara med tändningen på</text>
+  <path d="M230 360H322M338 360H430" stroke="#c0392b" stroke-width="2" fill="none"/>
+  <use href="#wago" x="330" y="360"/>
+  <text x="330" y="385" font-size="10" text-anchor="middle">W4</text>
+
+  <rect x="30" y="418" width="200" height="44" rx="6" fill="#fdecea" stroke="#c0392b"/>
+  <text x="40" y="436" font-weight="600">Värmaren: på-kabel</text>
+  <text x="40" y="453" font-size="11" fill="#555">12 V när värmaren går</text>
+  <path d="M230 440H322M338 440H430" stroke="#c0392b" stroke-width="2" fill="none"/>
+  <use href="#wago" x="330" y="440"/>
+  <text x="330" y="465" font-size="10" text-anchor="middle">W3</text>
+
+  <rect x="430" y="320" width="250" height="175" rx="6" fill="#eaf2f8" stroke="#2471a3"/>
+  <text x="555" y="340" text-anchor="middle" font-weight="600">Optoisolator, 4 kanaler</text>
+  <text x="440" y="364" font-size="11">IN2+</text>
+  <text x="440" y="389" font-size="11">IN2−</text>
+  <text x="440" y="444" font-size="11">IN1+</text>
+  <text x="440" y="469" font-size="11">IN1−</text>
+  <text x="670" y="364" font-size="11" text-anchor="end">VCC</text>
+  <text x="670" y="394" font-size="11" text-anchor="end">GND</text>
+  <text x="670" y="444" font-size="11" text-anchor="end">OUT1</text>
+  <text x="670" y="474" font-size="11" text-anchor="end">OUT2</text>
+  <text x="555" y="410" text-anchor="middle" font-size="10" fill="#555">kanal 1 = värmaren går</text>
+  <text x="555" y="424" text-anchor="middle" font-size="10" fill="#555">kanal 2 = tändning</text>
+  <text x="555" y="488" text-anchor="middle" font-size="10" fill="#555">kanal 3–4 lediga</text>
+  <path d="M430 385H412V396" stroke="#222" stroke-width="2" fill="none"/>
+  <use href="#cgnd" x="412" y="396"/>
+  <path d="M430 465H412V476" stroke="#222" stroke-width="2" fill="none"/>
+  <use href="#cgnd" x="412" y="476"/>
+
+  <path d="M680 360H820" stroke="#8e44ad" stroke-width="2" fill="none"/>
+  <text x="750" y="354" font-size="10" text-anchor="middle" fill="#8e44ad">3,3 V</text>
+  <path d="M680 390H820" stroke="#222" stroke-width="2" fill="none"/>
+  <path d="M680 440H820M680 470H820" stroke="#2471a3" stroke-width="2" fill="none"/>
+
+  <!-- ===== Relay and the heater's control wire ===== -->
+  <rect x="30" y="573" width="200" height="44" rx="6" fill="#f2f3f4" stroke="#555"/>
+  <text x="40" y="591" font-weight="600">Värmaren: styrkabel</text>
+  <text x="40" y="608" font-size="11" fill="#555">kort jordpuls = på / av</text>
+  <path d="M230 595H322M338 595H430" stroke="#555" stroke-width="2.5" fill="none"/>
+  <use href="#wago" x="330" y="595"/>
+  <text x="330" y="620" font-size="10" text-anchor="middle">W5</text>
+
+  <rect x="430" y="555" width="250" height="120" rx="6" fill="#fef5e7" stroke="#b9770e"/>
+  <text x="555" y="575" text-anchor="middle" font-weight="600">Relämodul 5 V</text>
+  <text x="440" y="599" font-size="11">NO</text>
+  <text x="440" y="624" font-size="11" fill="#888">NC (används inte)</text>
+  <text x="440" y="654" font-size="11">COM</text>
+  <text x="670" y="584" font-size="11" text-anchor="end">+</text>
+  <text x="670" y="614" font-size="11" text-anchor="end">−</text>
+  <text x="670" y="644" font-size="11" text-anchor="end">S</text>
+  <path d="M430 650H412V661" stroke="#222" stroke-width="2.5" fill="none"/>
+  <use href="#cgnd" x="412" y="661"/>
+
+  <path d="M680 580H820" stroke="#e67e22" stroke-width="2" fill="none"/>
+  <text x="750" y="574" font-size="10" text-anchor="middle" fill="#e67e22">5 V</text>
+  <path d="M680 610H820" stroke="#222" stroke-width="2" fill="none"/>
+  <path d="M680 640H820" stroke="#2471a3" stroke-width="2" fill="none"/>
+  <circle cx="770" cy="640" r="3.5" fill="#2471a3"/>
+  <path d="M770 640V650" stroke="#222" stroke-width="1.6" fill="none"/>
+  <rect x="762" y="650" width="16" height="40" fill="#fff" stroke="#222" stroke-width="1.6"/>
+  <text x="786" y="674" font-size="11">10 kΩ</text>
+  <path d="M770 690V700" stroke="#222" stroke-width="1.6" fill="none"/>
+  <use href="#lgnd" x="770" y="700"/>
+
+  <!-- ===== LilyGO ===== -->
+  <rect x="820" y="180" width="310" height="530" rx="10" fill="#1c2833" stroke="#000"/>
+  <rect x="890" y="175" width="30" height="10" rx="2" fill="#999"/>
+  <text x="935" y="200" font-size="10" fill="#bbb">USB-C</text>
+  <g fill="#f5b041">
+    <circle cx="820" cy="250" r="4"/><circle cx="820" cy="360" r="4"/><circle cx="820" cy="390" r="4"/>
+    <circle cx="820" cy="440" r="4"/><circle cx="820" cy="470" r="4"/><circle cx="820" cy="580" r="4"/>
+    <circle cx="820" cy="610" r="4"/><circle cx="820" cy="640" r="4"/>
+  </g>
+  <g font-size="11" fill="#fff">
+    <text x="832" y="254">GPIO34 (ADC)</text>
+    <text x="832" y="364">3V3</text>
+    <text x="832" y="394">GND</text>
+    <text x="832" y="444">GPIO19</text>
+    <text x="832" y="474">GPIO32 (väcker ur sömn)</text>
+    <text x="832" y="584">VBUS (5 V)</text>
+    <text x="832" y="614">GND</text>
+    <text x="832" y="644">GPIO18</text>
+  </g>
+  <text x="1050" y="300" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">LilyGO</text>
+  <text x="1050" y="320" text-anchor="middle" font-size="11" fill="#ccc">T-A7670E R2</text>
+  <text x="1050" y="336" text-anchor="middle" font-size="11" fill="#ccc">With GPS [Q334]</text>
+  <text x="1050" y="520" text-anchor="middle" font-size="11" fill="#fff">Nano-SIM, PIN av</text>
+  <text x="1050" y="540" text-anchor="middle" font-size="11" fill="#f5b041">18650-hållare: TOM</text>
+  <text x="975" y="680" text-anchor="middle" font-size="10" fill="#aaa">Lämna 2, 4, 5, 12–15, 25–27, 33 ifred</text>
+  <text x="975" y="694" text-anchor="middle" font-size="10" fill="#aaa">21 / 22 sparas till sensorer (I2C)</text>
+
+  <!-- Antennas -->
+  <path d="M1130 240H1165V214" stroke="#555" stroke-width="2" fill="none"/>
+  <path d="M1155 200L1165 214L1175 200M1165 214V196" stroke="#555" stroke-width="2" fill="none"/>
+  <text x="1165" y="190" font-size="11" text-anchor="middle">LTE</text>
+  <path d="M1130 400H1165" stroke="#555" stroke-width="2" fill="none"/>
+  <rect x="1158" y="385" width="22" height="22" rx="2" fill="#d5d8dc" stroke="#555"/>
+  <text x="1169" y="378" font-size="11" text-anchor="middle">GPS</text>
+
+  <!-- ===== Legend ===== -->
+  <g font-size="11">
+    <path d="M30 748H60" stroke="#c0392b" stroke-width="2.5"/><text x="66" y="752">+12 V (fordonskabel röd)</text>
+    <path d="M230 748H260" stroke="#222" stroke-width="2.5"/><text x="266" y="752">jord (svart)</text>
+    <path d="M350 748H380" stroke="#555" stroke-width="2.5"/><text x="386" y="752">styrkabel</text>
+    <path d="M460 748H490" stroke="#e67e22" stroke-width="2.5"/><text x="496" y="752">5 V</text>
+    <path d="M540 748H570" stroke="#8e44ad" stroke-width="2.5"/><text x="576" y="752">3,3 V</text>
+    <path d="M630 748H660" stroke="#2471a3" stroke-width="2.5"/><text x="666" y="752">signal (kopplingskabel)</text>
+    <use href="#wago" x="38" y="776"/><text x="54" y="780">W1–W5 = Wago 221-413</text>
+    <use href="#cgnd" x="250" y="770"/><text x="266" y="780">chassijord: allt till samma jordpunkt via W2</text>
+    <use href="#lgnd" x="560" y="772"/><text x="576" y="780">kortets GND-stift</text>
+  </g>
+
+  <!-- ===== Notes ===== -->
+  <g font-size="12" fill="#333">
+    <text x="30" y="810">1. Klipp inga befintliga kablar om det går: anslut vid gamla reläets kontakt. Allt ska kunna tas bort igen.</text>
+    <text x="30" y="830">2. GPIO18 hålls låg av 10 kΩ vid start och i sömn, så reläet aldrig klickar av sig självt (varje puls slår om värmaren).</text>
+    <text x="30" y="850">3. Sömn efter 3 dygn utan tändning eller under ca 12,2 V: modemet av, vaknar var 12:e timme och direkt vid tändning (GPIO32).</text>
+    <text x="30" y="870">4. Lådan inne i kupén. GPS-antennen under instrumentbrädans ovansida, LTE-antennen bort från plåt.</text>
+    <text x="30" y="890">5. Optons utgång är troligen aktiv låg och kontrolleras på bänken. Testa reläet på bänken innan något kopplas i bilen.</text>
+  </g>
+</svg>

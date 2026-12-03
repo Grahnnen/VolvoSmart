@@ -1,23 +1,36 @@
-# VolvoSmart – inköpslista, utgåva 1
+# VolvoSmart – inköpslista, utgåva 2
 
 Gäller Volvo 945 (1997) med Volvo Flygmotor 091-B. Syfte: starta och stoppa värmaren från appen och se om den går.
 
-Listan täcker allt som behövs för steg 1 (värmaren). Sensorer för temperatur och batterispänning finns som tillval längst ner.
+Listan täcker allt som behövs för steg 1 (värmaren). Batterispänningen mäts redan med två motstånd. En temperatursensor för kupén finns som tillval längst ner.
 
-## A. LilyGO (beställs först, några veckors leverans)
+## A. LilyGO (beställs först, 1–4 veckors leverans)
 
 | Antal | Vad | Kommentar |
 |---|---|---|
-| 1 | LilyGO T-A7670E, variant **"With GPS"** ([lilygo.cc](https://lilygo.cc/products/t-sim-a7670e)) | Kittet ska innehålla kort, LTE-antenn, GPS-antenn och stiftlister. Kontrollera det i ordern. |
+| 1 | LilyGO **T-A7670E R2 With GPS [Q334]** ([lilygo.cc](https://lilygo.cc/products/t-sim-a7670e), $32,89 utan frakt) | Välj exakt den varianten i listan. **Inte** "A7670G" eller "A7670SA", de är för andra delar av världen. I lådan: kortet, LTE-antenn, GPS-antenn, strömkabel PH2.0 och två stiftlister. Batteri och SIM ingår inte. |
+
+Kontrollerat mot LilyGO:s sida och dokumentation (december 2026):
+
+- **Nät:** LTE band 1, 3, 5, 7, 8 och 20 samt 2G 900/1800. Telia kör 4G på bland annat band 3, 7 och 20 (band 20 = 800 MHz, som ger bäst täckning på landet). Det fungerar.
+- **SIM:** bara nano-SIM.
+- **Ström:** går på USB-C utan batteri, men strömkällan måste klara **2 A i topp** och hålla 5 V, annars stänger kortet av sig. Därför uttag på minst 2,4 A och en kort, bra kabel.
+- **Sätt inget 18650-batteri i hållaren.** Litiumbatterier ska inte laddas under 0 °C och tål inte en het bil på sommaren. Kortet går på bilens ström.
+- **Moms och tull:** lilygo.cc tar **inte** ut svensk moms. Räkna med 25 % moms på vara + frakt och en hanteringsavgift från PostNord eller DHL när paketet kommer. Det blir ungefär 100–200 kr extra. Kolla om LilyGO:s officiella butik på AliExpress har samma variant, där ingår momsen i priset och ingen avgift tillkommer.
 
 ## B. Electrokit (en beställning)
 
 | Antal | Vad | Kommentar |
 |---|---|---|
 | 1 | [Relämodul 5 V](https://www.electrokit.com/en/relamodul-5v) (art. 41015704, 42 kr) | Ger jordpulsen till styrkabeln. Aktiv hög med transistordrivning, Electrokit anger att den fungerar med 3,3 V-signal. Ersätter den utgångna "hög känslighet"-modellen. |
-| 1 | [Optoisolator 4 kanaler, 3–24 V](https://www.electrokit.com/en/optoisolator-4-kanaler) | Läser värmarens på-kabel. Tre kanaler blir lediga för senare (t.ex. tändning). |
-| 1 + 1 | Motstånd 100 kΩ och 22 kΩ, 1/4 W | Spänningsdelare så att kortet kan mäta bilbatteriet och stänga av sig själv om spänningen blir låg. Kostar några kronor. |
-| 1 | [Kopplingskablar hona/hona, 30 cm, 40 st](https://www.electrokit.com/en/labbsladd-40-pin-30cm-hona/hona) (art. 4101 2685) | Mellan LilyGO, relä och optoisolator |
+| 1 | [Optoisolator 4 kanaler, 3–24 V](https://www.electrokit.com/en/optoisolator-4-kanaler) (art. 41018540, 59 kr) | Läser värmarens på-kabel. Tre kanaler blir lediga för senare (t.ex. tändning). |
+| 10 + 10 | Motstånd kolfilm 0,25 W, 100 kΩ (art. 40810510) och 22 kΩ (art. 40810422) | Spänningsdelare så att kortet kan mäta bilbatteriet och stänga av sig själv om spänningen blir låg. Kostar några kronor. |
+| 10 | Motstånd kolfilm 0,25 W, 10 kΩ (art. 40810410) | Håller reläets styrsignal låg medan kortet startar och sover, så att reläet aldrig klickar av misstag (då skulle värmaren slå om). |
+| 1 | Kopplingskablar **hona/hane**, 20–30 cm, 40 st | Hona-änden på stiften på LilyGO, relä och optoisolator, hane-änden i hylslisten på kopplingskortet. Sök på "labbsladd hona/hane" hos Electrokit, eller köp hos Kjell. |
+| 1 | Kopplingsdäck (breadboard) mini, 170 punkter | **Först:** för att testa allt på skrivbordet innan något löds. Används sedan till nästa projekt. |
+| 1 | [Experimentkort med breadboard-layout, 400 hål](https://www.electrokit.com/experimentkort-breadboard-400-hal) (art. 41016456, 36 kr) | **Sedan:** samma banor som ett breadboard, så kopplingen flyttas över hål för hål och lödas. Inga banor behöver brytas. Det är det kortet som monteras i bilen. |
+| 1 | [Hylslist 2,54 mm 1 × 40](https://www.electrokit.com/hylslist-2.54mm-1x40p) (art. 41003010, 19 kr) | Lödas på kopplingskortet så att kablarna trycks i. |
+| 1 | Varmlim eller buntband | Säkrar kablarna mot vibrationer. |
 
 ## C. Butik i Umeå (Biltema, Kjell, Clas Ohlson, Jula)
 
@@ -29,23 +42,38 @@ Listan täcker allt som behövs för steg 1 (värmaren). Sensorer för temperatu
 | 1 | Flatsäkring 3 A | Ofta ingår en i hållaren, men köp en extra |
 | 1 förp. | Wago 221-413 (3-polig) | Alla skarvar mot bilens kablar |
 | 2 m + 2 m | Fordonskabel 0,75 mm², röd och svart | Till på-kabeln, styrkabeln och strömmen |
-| 1 | Liten låda eller kopplingsdosa, ca 120 × 80 × 50 mm | Plus kardborre och buntband |
-| 1 | SIM-kort med surf | Trippelstansat (passar nano). **Stäng av PIN-koden** i en mobil innan det sätts i kortet. |
+| 1 | Låda eller kopplingsdosa, ca **160 × 90 × 60 mm** | Kortet är 33 × 111 mm, och USB-kontakten och antennkablarna sticker ut. Plus kardborre och buntband. |
+| 1 | Telia kontantkort, 5 GB för ett år (329 kr) | Kortet tar bara **nano-SIM**. **Stäng av PIN-koden** i en mobil innan det sätts i kortet. |
 
 ## D. Verktyg (hoppa över det du redan har)
 
 | Antal | Vad | Kommentar |
 |---|---|---|
 | 1 | Avisoleringstång och liten skruvmejsel | |
+| 1 | Lödstation eller lödpenna **med temperaturreglering** | Ställ på ca 330–350 °C. En penna utan reglering blir för varm och bränner kortet. |
+| 1 | Lödtenn med flussmedel, 0,8 mm | Tunt tenn är lättare till stift och motstånd. |
+| 1 | Lödfläta (avlödningsfläta) | För att suga bort tenn när det blir en brygga mellan två stift. |
 
-## Det enda lödmomentet
+## Lödning (ett tillfälle)
 
-Stiftlisterna till LilyGO:n följer med lösa och måste lödas fast för att kopplingskablarna ska gå att trycka på. Det är vanlig lödning av stift genom hål, inte kretskortsarbete. Välj ett av alternativen:
+Två saker ska lödas: stiftlisterna på LilyGO:n (de följer med lösa) och kopplingskortet med motstånden och hylslisten. Det är vanlig lödning genom hål, inte kretskortsarbete. **Öva först** på stripboardet med några av de extra motstånden (du har 10 av varje). Löd LilyGO:n sist, när handen sitter. Välj ett av alternativen:
 
 - Lös det hos FabLab Umeå (Sliperiet), där det finns lödstationer och folk som hjälper till.
 - Löd själv. Då behövs ett lödkit med temperaturreglering.
 
-Det behövs bara de stift som används: 5V, 3V3, GND och två GPIO. Resten kan vänta.
+Det behövs bara de stift som används. Resten kan vänta:
+
+| Stift | Till |
+|---|---|
+| VBUS (5 V) | Relämodulens + |
+| 3V3 | Optoisolatorns logiksida |
+| GND | Gemensam jord |
+| GPIO18 | Relä (styrsignal), med 10 kΩ ner till GND |
+| GPIO19 | Optokanal 1, värmaren går |
+| GPIO32 | Optokanal 2, tändning. Kan väcka kortet ur djupsömn. |
+| GPIO34 | Spänningsdelaren från bilbatteriet |
+
+GPIO21 och 22 sparas till Qwiic-sensorerna. Pinnar som används av modemet eller SD-kortet (4, 5, 12, 25, 26, 27, 33, 2, 13, 14, 15) lämnas ifred.
 
 ## Kontrollera i bilen innan installation (multimeter)
 
@@ -58,9 +86,7 @@ Det behövs bara de stift som används: 5V, 3V3, GND och två GPIO. Resten kan v
 | Antal | Vad | Kommentar |
 |---|---|---|
 | 1 | [SHT31-D, Qwiic](https://www.electrokit.com/en/adafruit-sensirion-sht31-d-temperatur-luftfuktighetssensor) (art. 4101 8276) | Kupétemperatur |
-| 1 | [INA260, Qwiic](https://www.electrokit.com/en/stromsensor-ina260-36v-15a) (EKM025) | Batterispänning |
-| 1 | Qwiic-kabel 200 mm | Sensor till sensor |
-| 1 | [Qwiic-kabel till 4 × hylsor](https://www.electrokit.com/en/qwiic-anslutningskabel-4x-hylsor) (art. 4102 3467) | Sensorerna till LilyGO |
+| 1 | [Qwiic-kabel till 4 × hylsor](https://www.electrokit.com/en/qwiic-anslutningskabel-4x-hylsor) (art. 4102 3467) | Sensorn till LilyGO |
 
 ## Löpande kostnad
 
