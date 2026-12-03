@@ -21,7 +21,7 @@ public sealed class VehicleOptions
     public int ModelYear { get; set; } = 1997;
     public string? Registration { get; set; }
 
-    /// <summary>"Simulated" until the in-car gateway exists. See docs/mqtt-contract.md.</summary>
+    /// <summary>"Simulated" or "Mqtt" (the real car, docs/mqtt-contract.md).</summary>
     public string Link { get; set; } = "Simulated";
 
     /// <summary>Default heater run time for a start command, minutes.</summary>
@@ -31,8 +31,41 @@ public sealed class VehicleOptions
     /// <summary>A command not confirmed by vehicle feedback within this time ends as "timeout".</summary>
     public int CommandTimeoutSeconds { get; set; } = 30;
 
-    /// <summary>The vehicle is shown offline when nothing was heard for this long.</summary>
-    public int OfflineAfterSeconds { get; set; } = 120;
+    /// <summary>
+    /// The vehicle is shown offline when nothing was heard for this long. The gateway reports
+    /// every 2 minutes while parked, so this must be comfortably longer than that.
+    /// </summary>
+    public int OfflineAfterSeconds { get; set; } = 330;
+
+    /// <summary>
+    /// A sleeping gateway checks in every 12 hours. Only when it misses a check-in by this much
+    /// is it shown offline instead of asleep.
+    /// </summary>
+    public int SleepingOfflineAfterSeconds { get; set; } = 13 * 3600;
+
+    /// <summary>Used when <see cref="Link"/> is "Mqtt".</summary>
+    public MqttOptions Mqtt { get; set; } = new();
+}
+
+/// <summary>
+/// The broker both the server and the car connect out to (docs/mqtt-contract.md).
+/// Set the password through the environment (VolvoSmart__Vehicle__Mqtt__Password), never in a file in git.
+/// </summary>
+public sealed class MqttOptions
+{
+    public string? Host { get; set; }
+    public int Port { get; set; } = 8883;
+
+    /// <summary>TLS with certificate verification. Only turn off for a broker on this machine.</summary>
+    public bool UseTls { get; set; } = true;
+
+    public string? Username { get; set; }
+    public string? Password { get; set; }
+
+    /// <summary>Server's own client id. Must differ from the car's (which is the vehicle id).</summary>
+    public string ClientId { get; set; } = "volvosmart-server";
+
+    public string TopicPrefix { get; set; } = "volvosmart";
 }
 
 public sealed class AuthOptions

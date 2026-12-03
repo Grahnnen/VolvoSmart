@@ -1,14 +1,77 @@
 #!/bin/sh
-# Account management on the Raspberry Pi. Run with sudo:
+# Account management and the car connection on the Raspberry Pi. Run with sudo:
 #   sudo volvosmart user add NAME       create a user (or set a new password)
 #   sudo volvosmart user passwd NAME    change password (signs out all sessions)
 #   sudo volvosmart user remove NAME
 #   sudo volvosmart user list
+#   sudo volvosmart mqtt HOST USERNAME  connect to the real car through an MQTT broker (asks for the password)
+#   sudo volvosmart mqtt off            back to the simulated car
 set -eu
 if [ "$(id -u)" -ne 0 ]; then
   echo "Run with sudo: sudo volvosmart $*" >&2
   exit 1
 fi
+
+if [ "${1:-}" = "mqtt" ]; then
+  SECRETS=/etc/volvosmart/mqtt.env
+  DROPIN_DIR=/etc/systemd/system/volvosmart.service.d
+  DROPIN=$DROPIN_DIR/mqtt.conf
+
+  if [ "${2:-}" = "off" ]; then
+    rm -f "$SECRETS" "$DROPIN"
+    systemctl daemon-reload
+    systemctl restart volvosmart
+    echo "Back to the simulated car."
+    exit 0
+  fi
+
+  host="${2:-}"
+  user="${3:-}"
+  if [ -z "$host" ] || [ -z "$user" ]; then
+    echo "Usage: sudo volvosmart mqtt HOST USERNAME   (or: sudo volvosmart mqtt off)" >&2
+    exit 1
+  fi
+  printf 'Password for %s: ' "$user"
+  stty -echo 2>/dev/null || true
+  IFS= read -r pass
+  stty echo 2>/dev/null || true
+  printf '\n'
+  [ -n "$pass" ] || { echo "No password given." >&2; exit 1; }
+
+  # systemd reads "..." values with C-style escapes: escape backslashes and quotes.
+  esc() { printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+
+  install -d -o root -g root -m 0755 /etc/volvosmart
+  umask 077
+  cat > "$SECRETS" <<EOF
+# Written by 'volvosmart mqtt'. Readable only by root and the service.
+VolvoSmart__Vehicle__Link=Mqtt
+VolvoSmart__Vehicle__Mqtt__Host="$(esc "$host")"
+VolvoSmart__Vehicle__Mqtt__Username="$(esc "$user")"
+VolvoSmart__Vehicle__Mqtt__Password="$(esc "$pass")"
+EOF
+  chown root:volvosmart "$SECRETS"
+  chmod 0640 "$SECRETS"
+
+  install -d -o root -g root -m 0755 "$DROPIN_DIR"
+  umask 022
+  cat > "$DROPIN" <<'EOF'
+# Written by 'volvosmart mqtt'. Remove with: sudo volvosmart mqtt off
+[Service]
+EnvironmentFile=/etc/volvosmart/mqtt.env
+# The MQTT link connects out to the broker, so outgoing traffic is allowed.
+# The server still only listens on 127.0.0.1; nothing new can reach it.
+IPAddressDeny=
+EOF
+
+  systemctl daemon-reload
+  systemctl restart volvosmart
+  sleep 5
+  echo "Connected to the broker? Last log lines:"
+  journalctl -u volvosmart -n 15 --no-pager | grep -i -E "mqtt|vehicle link|broker" || echo "(nothing yet – check: journalctl -u volvosmart -f)"
+  exit 0
+fi
+
 exec sudo -u volvosmart env \
   ASPNETCORE_ENVIRONMENT=Production \
   VolvoSmart__DataDirectory=/var/lib/volvosmart \

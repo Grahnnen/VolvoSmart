@@ -33,6 +33,9 @@ public static class VehicleEndpoints
             {
                 case CommandRejection.VehicleOffline:
                     return Results.Problem("The vehicle is offline.", statusCode: StatusCodes.Status409Conflict);
+                case CommandRejection.VehicleAsleep:
+                    return Results.Problem("The car is asleep to save its battery. It wakes when the ignition is turned on, and checks in every 12 hours.",
+                        statusCode: StatusCodes.Status409Conflict);
                 case CommandRejection.CommandInProgress:
                     return Results.Problem("Another command is still in progress.", statusCode: StatusCodes.Status409Conflict);
                 case CommandRejection.InvalidParameters:

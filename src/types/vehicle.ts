@@ -4,7 +4,8 @@
  * Timestamps are ISO-8601 strings (UTC), as System.Text.Json serialises DateTimeOffset.
  */
 
-export type ConnectivityStatus = 'online' | 'offline' | 'unknown';
+/** 'sleeping': the gateway is in deep sleep to save the battery. It wakes on ignition and checks in every 12 h. */
+export type ConnectivityStatus = 'online' | 'offline' | 'sleeping' | 'unknown';
 
 export interface Connectivity {
   status: ConnectivityStatus;

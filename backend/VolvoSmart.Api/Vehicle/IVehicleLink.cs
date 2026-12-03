@@ -3,8 +3,8 @@ using VolvoSmart.Api.Domain;
 namespace VolvoSmart.Api.Vehicle;
 
 /// <summary>
-/// Transport to the car. The simulator implements it today; an MQTT implementation
-/// (see docs/mqtt-contract.md) replaces it when the gateway hardware exists.
+/// Transport to the car: <see cref="SimulatedVehicleLink"/> or <see cref="MqttVehicleLink"/>
+/// (docs/mqtt-contract.md), chosen by VolvoSmart:Vehicle:Link.
 /// Implementations deliver commands and report everything they hear back to <see cref="VehicleHub"/>.
 /// </summary>
 public interface IVehicleLink

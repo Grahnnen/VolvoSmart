@@ -14,7 +14,10 @@ public sealed record VehicleTelemetry(
     string? Network,
     int? SignalDbm);
 
-public enum CommandRejection { None, VehicleOffline, CommandInProgress, InvalidParameters }
+public enum CommandRejection { None, VehicleOffline, VehicleAsleep, CommandInProgress, InvalidParameters }
+
+/// <summary>What the gateway says on its status topic.</summary>
+public enum GatewayStatus { Online, Sleeping, Offline }
 
 /// <summary>
 /// Server-side source of truth for the vehicle: latest telemetry, devices and commands.
@@ -95,6 +98,7 @@ public sealed class VehicleHub
         CommandRecord cmd;
         lock (_gate)
         {
+            if (_snapshot.Connectivity.Status == ConnectivityStatus.Sleeping) return (null, CommandRejection.VehicleAsleep);
             if (_snapshot.Connectivity.Status != ConnectivityStatus.Online) return (null, CommandRejection.VehicleOffline);
             if (_activeCommandId is not null && _commands.TryGetValue(_activeCommandId, out var active) && !active.IsFinished)
                 return (null, CommandRejection.CommandInProgress);
@@ -167,6 +171,44 @@ public sealed class VehicleHub
         Publish(new DevicesEvent(devices));
     }
 
+    /// <summary>
+    /// The gateway's status topic. "online" is ignored: the gateway cannot retain its Last Will,
+    /// so a retained "online" may be stale. Only telemetry proves the car is reachable.
+    /// </summary>
+    public void ReportGatewayStatus(GatewayStatus status)
+    {
+        if (status == GatewayStatus.Online) return;
+        var next = status == GatewayStatus.Sleeping ? ConnectivityStatus.Sleeping : ConnectivityStatus.Offline;
+
+        CommandRecord? failed = null;
+        VehicleSnapshot snapshot;
+        IReadOnlyList<Device> devices;
+        lock (_gate)
+        {
+            if (_snapshot.Connectivity.Status == next) return;
+            _snapshot = _snapshot with { Connectivity = _snapshot.Connectivity with { Status = next } };
+
+            // A command still waiting for the car will not be answered now.
+            if (_activeCommandId is not null && _commands.TryGetValue(_activeCommandId, out var cmd) && !cmd.IsFinished)
+            {
+                failed = cmd with
+                {
+                    Status = CommandStatus.Failed,
+                    UpdatedAt = _time.GetUtcNow(),
+                    Message = next == ConnectivityStatus.Sleeping ? "The car went to sleep before confirming." : "The car lost its connection.",
+                };
+                Store(failed);
+            }
+            snapshot = _snapshot;
+            devices = BuildDevices();
+        }
+
+        _log.LogInformation("Vehicle {VehicleId} is {Status}", _options.Id, next);
+        if (failed is not null) Publish(new CommandEvent(failed));
+        Publish(new SnapshotEvent(snapshot));
+        Publish(new DevicesEvent(devices));
+    }
+
     /// <summary>Called periodically: marks the vehicle offline when the gateway has gone quiet.</summary>
     public void CheckLiveness()
     {
@@ -174,10 +216,13 @@ public sealed class VehicleHub
         IReadOnlyList<Device> devices;
         lock (_gate)
         {
-            var quiet = _lastSeen is null || _time.GetUtcNow() - _lastSeen > TimeSpan.FromSeconds(_options.OfflineAfterSeconds);
+            // A sleeping car is quiet on purpose; it is only lost when it misses its check-in.
+            var allowed = _snapshot.Connectivity.Status == ConnectivityStatus.Sleeping
+                ? _options.SleepingOfflineAfterSeconds
+                : _options.OfflineAfterSeconds;
+            // Before the first message, count from server start so a restart does not show "offline" at once.
+            var quiet = _time.GetUtcNow() - (_lastSeen ?? _started) > TimeSpan.FromSeconds(allowed);
             if (!quiet || _snapshot.Connectivity.Status == ConnectivityStatus.Offline) return;
-            if (_lastSeen is null && _snapshot.Connectivity.Status == ConnectivityStatus.Unknown &&
-                _time.GetUtcNow() - _started < TimeSpan.FromSeconds(_options.OfflineAfterSeconds)) return;
 
             _snapshot = _snapshot with { Connectivity = _snapshot.Connectivity with { Status = ConnectivityStatus.Offline } };
             snapshot = _snapshot;

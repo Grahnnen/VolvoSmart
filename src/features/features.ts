@@ -130,19 +130,27 @@ export const connectionFeature: VehicleFeature = {
     id: 'signal',
     icon: 'signal',
     label: 'Signal',
-    value: online ? (snapshot.connectivity.network ?? signalLabel(snapshot.connectivity.signalDbm)) : 'Offline',
-    tone: online ? 'default' : 'warn',
+    value: online
+      ? (snapshot.connectivity.network ?? signalLabel(snapshot.connectivity.signalDbm))
+      : snapshot.connectivity.status === 'sleeping'
+        ? 'Asleep'
+        : 'Offline',
+    tone: online || snapshot.connectivity.status === 'sleeping' ? 'default' : 'warn',
     href: '#/vehicle',
   }),
-  status: ({ snapshot, online }) =>
-    online
-      ? null
-      : {
-          priority: Priority.offline,
-          headline: 'Offline',
-          detail: `Last contact ${formatRelative(snapshot.connectivity.lastSeen, Date.now()).toLowerCase()}`,
-          tone: 'offline',
-        },
+  status: ({ snapshot, online }) => {
+    if (online) return null;
+    const lastContact = formatRelative(snapshot.connectivity.lastSeen, Date.now()).toLowerCase();
+    if (snapshot.connectivity.status === 'sleeping') {
+      return {
+        priority: Priority.offline,
+        headline: 'Asleep',
+        detail: `Saving the battery · wakes with the ignition and checks in every 12 h · last contact ${lastContact}`,
+        tone: 'offline',
+      };
+    }
+    return { priority: Priority.offline, headline: 'Offline', detail: `Last contact ${lastContact}`, tone: 'offline' };
+  },
 };
 
 /** Always present, lowest priority: what the car is doing when nothing else is going on. */

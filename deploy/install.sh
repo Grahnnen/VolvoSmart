@@ -87,4 +87,7 @@ else
   echo "  • Install Tailscale:       curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up"
   echo "    then:                    sudo tailscale serve --bg 5080"
 fi
+if [ ! -f /etc/volvosmart/mqtt.env ]; then
+  echo "  • Connect the real car:    sudo volvosmart mqtt <broker-host> <username>   (docs/mqtt-contract.md)"
+fi
 echo "  Full guide: docs/raspberry-pi.md"

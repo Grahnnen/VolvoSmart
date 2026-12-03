@@ -1,8 +1,16 @@
-# Connecting the real car (planned)
+# Connecting the real car
 
-Today the server uses `SimulatedVehicleLink`. When the in-car gateway (LilyGO T-A7670E) exists, an
-`MqttVehicleLink` implementing `IVehicleLink` replaces it (`VolvoSmart:Vehicle:Link = "Mqtt"`).
-Nothing in the app or API changes: the link only reports into `VehicleHub`.
+The server talks to the in-car gateway (LilyGO T-A7670E, `firmware/`) through an MQTT broker that both
+connect out to. `MqttVehicleLink` (`backend/VolvoSmart.Api/Vehicle/MqttVehicleLink.cs`) is used when
+`VolvoSmart:Vehicle:Link = "Mqtt"`; otherwise the server runs `SimulatedVehicleLink`. Either way the link
+only reports into `VehicleHub`, so the app and API are the same.
+
+On the Pi, switch with one command (it asks for the password and stores it readable only by the service):
+
+```
+sudo volvosmart mqtt <broker-host> <server-username>
+sudo volvosmart mqtt off        # back to the simulator
+```
 
 ## Topics
 
@@ -52,7 +60,21 @@ Telemetry maps 1:1 to `VehicleTelemetry` in `backend/VolvoSmart.Api/Vehicle/Vehi
 - **Telemetry:** every 30 s while the heater runs or ignition is on, otherwise every 2 min. `ignition` is only
   `on` or `off` (one input). `interiorTemperatureC` is `null` until a sensor is added.
 
-## Open question: how the car reaches the broker securely
+## What the server does
+
+- **Commands** are published on `cmd` with QoS 1 and `issuedAt`, so the car can drop stale ones.
+- **Acks:** `acknowledged` moves the command on; `failed` fails it with the reason in words
+  (`battery_low` → "The car's battery is too low to start the heater.").
+- **Telemetry** without a `heater` value, or that is not JSON, is ignored. A missing state is never read as "off".
+- **Status:** `"sleeping"` shows the car as *Asleep* in the app, fails a command still waiting, and makes new
+  commands answer 409 "The car is asleep…". `"offline"` shows it offline. A retained `"online"` is ignored;
+  only telemetry brings the car back online.
+- **Liveness:** offline after 330 s without telemetry (the car reports every 2 min when parked), or after 13 h
+  while asleep (it checks in every 12 h).
+- **Sandbox:** the service normally may not open any network connection except to localhost.
+  `volvosmart mqtt` adds a systemd drop-in that allows outgoing connections; the server still only listens on 127.0.0.1.
+
+## How the car reaches the broker securely
 
 The phone reaches the Pi through Tailscale, but an ESP32 on LTE cannot run Tailscale. Options, safest first:
 
@@ -63,6 +85,16 @@ The phone reaches the Pi through Tailscale, but an ESP32 on LTE cannot run Tails
 
 Either way: TLS with certificate verification on the ESP32, unique credentials per device, ACL so the car can
 only publish to its own topics and only subscribe to its own `cmd`.
+
+Two users on the broker:
+
+| User | Publish | Subscribe |
+| --- | --- | --- |
+| server (`volvosmart-server`) | `volvosmart/v945-001/cmd` | `volvosmart/v945-001/cmd/ack`, `…/telemetry`, `…/status` |
+| car (`car-v945-001`, see `firmware/include/secrets.example.h`) | `…/cmd/ack`, `…/telemetry`, `…/status` | `volvosmart/v945-001/cmd` |
+
+The server verifies the broker's certificate against the Pi's trusted roots, which covers the hosted brokers.
+For option 2 with a self-signed certificate, add it to the Pi's trust store.
 
 ## Later: locks, doors, remote start
 

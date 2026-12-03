@@ -111,7 +111,7 @@ backend/
   VolvoSmart.Api/
     Program.cs        Hosting, cookie auth, rate limits, security headers, static app
     Auth/             Users (users.json), PBKDF2 hashing, lockout, login endpoints, `user` CLI
-    Vehicle/          VehicleHub (state + command lifecycle), SimulatedVehicleLink, API + SSE endpoints
+    Vehicle/          VehicleHub (state + command lifecycle), SimulatedVehicleLink, MqttVehicleLink, API + SSE endpoints
     Domain/Models.cs  DTOs matching src/types
   VolvoSmart.Api.Tests/  Integration tests
 deploy/         publish.ps1 (Windows → release), install.sh, systemd unit, `volvosmart` CLI wrapper

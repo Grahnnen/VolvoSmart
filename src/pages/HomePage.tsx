@@ -21,6 +21,7 @@ export function HomePage() {
   const now = useNow();
 
   const online = snapshot?.connectivity.status === 'online';
+  const asleep = snapshot?.connectivity.status === 'sleeping';
   const ctx: FeatureContext | null = snapshot ? { snapshot, online, heater } : null;
   const pose = ctx ? carPose(ctx) : null;
   const poseKey = JSON.stringify(pose);
@@ -48,8 +49,8 @@ export function HomePage() {
         <p className="hero__meta">
           {snapshot.vehicle.registration && <span className="plate">{snapshot.vehicle.registration}</span>}
           <span className="hero__online">
-            <StatusDot tone={online ? 'ok' : 'danger'} />
-            {online ? 'Online' : 'Offline'}
+            <StatusDot tone={online ? 'ok' : asleep ? 'muted' : 'danger'} />
+            {online ? 'Online' : asleep ? 'Asleep' : 'Offline'}
           </span>
         </p>
 

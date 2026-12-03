@@ -1,7 +1,7 @@
 import type { ConnectivityStatus } from '../types';
 import { StatusDot } from './StatusDot';
 
-const labels: Record<ConnectivityStatus, string> = { online: 'Online', offline: 'Offline', unknown: 'Unknown' };
+const labels: Record<ConnectivityStatus, string> = { online: 'Online', offline: 'Offline', sleeping: 'Asleep', unknown: 'Unknown' };
 
 export function ConnectivityBadge({ status }: { status: ConnectivityStatus }) {
   const tone = status === 'online' ? 'ok' : status === 'offline' ? 'danger' : 'muted';

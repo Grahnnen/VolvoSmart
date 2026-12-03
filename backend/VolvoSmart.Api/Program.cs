@@ -34,11 +34,21 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Ad
 // ---- Vehicle -----------------------------------------------------------------------
 builder.Services.AddSingleton<VehicleHub>();
 builder.Services.AddHostedService<LivenessMonitor>();
-if (!string.Equals(settings.Vehicle.Link, "Simulated", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException($"Unknown vehicle link '{settings.Vehicle.Link}'. Only 'Simulated' exists until the gateway is built.");
-builder.Services.AddSingleton<SimulatedVehicleLink>();
-builder.Services.AddSingleton<IVehicleLink>(sp => sp.GetRequiredService<SimulatedVehicleLink>());
-builder.Services.AddHostedService(sp => sp.GetRequiredService<SimulatedVehicleLink>());
+switch (settings.Vehicle.Link.ToLowerInvariant())
+{
+    case "simulated":
+        builder.Services.AddSingleton<SimulatedVehicleLink>();
+        builder.Services.AddSingleton<IVehicleLink>(sp => sp.GetRequiredService<SimulatedVehicleLink>());
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<SimulatedVehicleLink>());
+        break;
+    case "mqtt":
+        builder.Services.AddSingleton<MqttVehicleLink>();
+        builder.Services.AddSingleton<IVehicleLink>(sp => sp.GetRequiredService<MqttVehicleLink>());
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<MqttVehicleLink>());
+        break;
+    default:
+        throw new InvalidOperationException($"Unknown vehicle link '{settings.Vehicle.Link}'. Use 'Simulated' or 'Mqtt'.");
+}
 
 // ---- Accounts & sessions -----------------------------------------------------------------
 builder.Services.AddSingleton<UserStore>();

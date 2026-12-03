@@ -10,6 +10,8 @@ public enum ConnectivityStatus
 {
     [JsonStringEnumMemberName("online")] Online,
     [JsonStringEnumMemberName("offline")] Offline,
+    /// <summary>The gateway said it is going to deep sleep. It wakes on ignition or for a check-in.</summary>
+    [JsonStringEnumMemberName("sleeping")] Sleeping,
     [JsonStringEnumMemberName("unknown")] Unknown,
 }
 
@@ -59,6 +61,8 @@ public enum DeviceStatus
 {
     [JsonStringEnumMemberName("online")] Online,
     [JsonStringEnumMemberName("offline")] Offline,
+    /// <summary>The gateway said it is going to deep sleep. It wakes on ignition or for a check-in.</summary>
+    [JsonStringEnumMemberName("sleeping")] Sleeping,
     [JsonStringEnumMemberName("fault")] Fault,
     [JsonStringEnumMemberName("not-installed")] NotInstalled,
 }
