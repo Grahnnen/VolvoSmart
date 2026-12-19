@@ -13,7 +13,7 @@ namespace VolvoSmart.Api.Vehicle;
 /// (docs/mqtt-contract.md). Commands go out on <c>cmd</c>; acks, telemetry and status come back
 /// and are reported to <see cref="VehicleHub"/>, which decides what they mean.
 /// </summary>
-public sealed class MqttVehicleLink : BackgroundService, IVehicleLink
+public class MqttVehicleLink : BackgroundService, IVehicleLink
 {
     private static readonly TimeSpan MinBackoff = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan MaxBackoff = TimeSpan.FromMinutes(1);
@@ -36,16 +36,81 @@ public sealed class MqttVehicleLink : BackgroundService, IVehicleLink
         _client.ApplicationMessageReceivedAsync += e =>
         {
             var payload = Encoding.UTF8.GetString(e.ApplicationMessage.Payload);
-            MqttMessageHandler.Handle(_hub, _topics, e.ApplicationMessage.Topic, payload, _log);
+            Receive(e.ApplicationMessage.Topic, payload, e.ApplicationMessage.Retain);
             return Task.CompletedTask;
         };
     }
 
-    public string Label => $"MQTT · {_mqtt.Host}";
+    private readonly object _remoteLock = new();
+    private string? _usedTicket;
+    private TaskCompletionSource<bool>? _waiting;
+    private DateTimeOffset _nextPulse;
+
+    protected virtual void Receive(string topic, string payload, bool retained)
+    {
+        if (retained && (topic == _topics.Telemetry || topic == _topics.Ack)) return;
+        if (topic == _topics.Ack && payload.Contains("pulseDone", StringComparison.Ordinal))
+        {
+            try
+            {
+                using var msg = JsonDocument.Parse(payload);
+                if (msg.RootElement.ValueKind == JsonValueKind.Object &&
+                    msg.RootElement.TryGetProperty("pulseDone", out var value) && value.ValueKind == JsonValueKind.String)
+                    lock (_remoteLock)
+                        if (_usedTicket == value.GetString() && _waiting?.TrySetResult(true) == true)
+                            _log.LogInformation("Remote pulse confirmed by gateway. Heater state unknown.");
+            }
+            catch (JsonException) { }
+            return;
+        }
+        MqttMessageHandler.Handle(_hub, _topics, topic, payload, _log);
+    }
+
+    internal static bool CanPulse(VehicleSnapshot s, string? ticket, DateTimeOffset now) =>
+        s.Connectivity.Status == ConnectivityStatus.Online && s.Connectivity.LastSeen is { } seen &&
+        now >= seen && now - seen < TimeSpan.FromSeconds(125) &&
+        s.Bench is { Armed: true, RemoteTicket: { Length: 32 } current } && current == ticket;
+
+    internal static bool FreshPress(long sentAtMs, DateTimeOffset now) =>
+        sentAtMs >= now.ToUnixTimeMilliseconds() - 5000 && sentAtMs <= now.ToUnixTimeMilliseconds() + 3000;
+
+    public async Task<bool> PulseRemoteAsync(string? ticket, long sentAtMs, CancellationToken cancel)
+    {
+        var reply = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        int ageMs;
+        lock (_remoteLock)
+        {
+            var now = _time.GetUtcNow();
+            var snapshot = _hub.GetSnapshot();
+            if (!_mqtt.UseTls || !_client.IsConnected || _waiting != null || _usedTicket == ticket ||
+                now < _nextPulse || !FreshPress(sentAtMs, now) || !CanPulse(snapshot, ticket, now)) return false;
+            ageMs = (int)(now - snapshot.Connectivity.LastSeen!.Value).TotalMilliseconds;
+            _nextPulse = now.AddSeconds(5);
+            _usedTicket = ticket;
+            _waiting = reply;
+        }
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            timeout.CancelAfter(TimeSpan.FromSeconds(9));
+            var message = new MqttApplicationMessageBuilder().WithTopic(_topics.Command)
+                .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtMostOnce)
+                .WithPayload(JsonSerializer.Serialize(new { type = "remote.pulse", ticket, ageMs })).Build();
+            var sent = await _client.PublishAsync(message, timeout.Token);
+            return sent.IsSuccess && await reply.Task.WaitAsync(timeout.Token);
+        }
+        catch (Exception e) when (e is OperationCanceledException or MQTTnet.Exceptions.MqttCommunicationException or InvalidOperationException)
+        { return false; }
+        finally { lock (_remoteLock) _waiting = null; }
+    }
+
+    protected MqttTopics Topics => _topics;
+    protected IMqttClient Client => _client;
+    public virtual string Label => $"MQTT · {_mqtt.Host}";
 
     public bool IsConnected => _client.IsConnected;
 
-    public async Task SendAsync(CommandRecord command, CommandParameters parameters, CancellationToken cancel)
+    public virtual async Task SendAsync(CommandRecord command, CommandParameters parameters, CancellationToken cancel)
     {
         if (!_client.IsConnected) throw new InvalidOperationException("Not connected to the MQTT broker.");
 
@@ -181,6 +246,21 @@ public static class MqttMessageHandler
             log.LogWarning("Ignored telemetry without a heater state");
             return;
         }
+        BenchStatus? remote = null;
+        GeoPosition? position = null;
+        if (t is { Network: "LTE", RemoteTicket: { } key, UptimeSeconds: { } up } &&
+            heater == HeaterRunState.Unknown && key.Length is 0 or 32 && key.All(Uri.IsHexDigit))
+        {
+            var now = DateTimeOffset.UtcNow;
+            var (gps, fix) = BenchNmea.Decode(t.GpsState, t.Gga, t.GpsAgeMs, now);
+            if (gps is { State: "fixed" or "searching" })
+                gps = gps with { Sky = BenchNmea.DecodeSky(t.Gsv, t.GsvAgeMs, now) };
+            if (gps != null && hub.GetSnapshot().Bench?.Gps?.State != gps.State)
+                log.LogInformation("LTE GPS {State}, satellites used {Used}, visible {Visible}",
+                    gps.State, gps.Satellites, gps.Sky?.Satellites.Count);
+            position = fix;
+            remote = new BenchStatus(up, key.Length == 32, gps, key);
+        }
         hub.ReportTelemetry(new VehicleTelemetry(
             heater,
             t.HeaterFault,
@@ -188,7 +268,7 @@ public static class MqttMessageHandler
             t.BatteryVoltage,
             t.Ignition ?? IgnitionState.Unknown,
             t.Network,
-            t.SignalDbm));
+            t.SignalDbm, remote, position));
     }
 
     private static void HandleAck(VehicleHub hub, string payload, ILogger log)
@@ -245,7 +325,10 @@ public static class MqttMessageHandler
         double? BatteryVoltage,
         IgnitionState? Ignition,
         string? Network,
-        int? SignalDbm);
+        int? SignalDbm,
+        string? RemoteTicket,
+        uint? UptimeSeconds,
+        string? GpsState, string? Gga, uint? GpsAgeMs, string? Gsv, uint? GsvAgeMs);
 
     private sealed record AckMessage(string? Id, string? Status, string? Message);
 }

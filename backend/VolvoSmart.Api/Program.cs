@@ -46,8 +46,18 @@ switch (settings.Vehicle.Link.ToLowerInvariant())
         builder.Services.AddSingleton<IVehicleLink>(sp => sp.GetRequiredService<MqttVehicleLink>());
         builder.Services.AddHostedService(sp => sp.GetRequiredService<MqttVehicleLink>());
         break;
+    case "mqttbench":
+        builder.Services.AddSingleton<MqttBenchLink>();
+        builder.Services.AddSingleton<IVehicleLink>(sp => sp.GetRequiredService<MqttBenchLink>());
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<MqttBenchLink>());
+        break;
+    case "wifibench":
+        builder.Services.AddSingleton<WifiBenchLink>();
+        builder.Services.AddSingleton<IVehicleLink>(sp => sp.GetRequiredService<WifiBenchLink>());
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<WifiBenchLink>());
+        break;
     default:
-        throw new InvalidOperationException($"Unknown vehicle link '{settings.Vehicle.Link}'. Use 'Simulated' or 'Mqtt'.");
+        throw new InvalidOperationException($"Unknown vehicle link '{settings.Vehicle.Link}'. Use Simulated, Mqtt or WifiBench.");
 }
 
 // ---- Accounts & sessions -----------------------------------------------------------------

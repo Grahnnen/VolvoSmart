@@ -2,6 +2,7 @@ import type { VehicleApi } from './api';
 import { AuthApi } from './http/authApi';
 import { HttpVehicleApi } from './http/httpVehicleApi';
 import { MockVehicleApi } from './mock/mockVehicleApi';
+import { apiRequest } from './http/request';
 
 export * from './api';
 export { MockVehicleApi };
@@ -14,6 +15,16 @@ export const apiMode: 'mock' | 'http' = import.meta.env.VITE_API_MODE === 'http'
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? '';
 
 export const authApi = new AuthApi(baseUrl);
+
+export function pulseRemote(vehicleId: string, ticket: string) {
+  return apiRequest<void>(baseUrl, `/api/vehicles/${encodeURIComponent(vehicleId)}/remote-pulse`, {
+    method: 'POST', body: JSON.stringify({ ticket, sentAtMs: Date.now() }),
+  });
+}
+
+export function pulseBenchRelay(vehicleId: string) {
+  return apiRequest<void>(baseUrl, `/api/vehicles/${encodeURIComponent(vehicleId)}/bench/relay`, { method: 'POST' });
+}
 
 export function createHttpVehicleApi(vehicleId: string, label: string): VehicleApi {
   return new HttpVehicleApi(baseUrl, vehicleId, label);

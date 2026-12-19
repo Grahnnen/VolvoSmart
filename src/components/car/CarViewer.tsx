@@ -215,13 +215,13 @@ export function CarViewer({
           )}
         </defs>
 
-        <polygon points={car.floor} fill={url('floor')} />
-        <g mask={url('reflect')} opacity="0.3">
+        <polygon className="car__floor" points={car.floor} fill={url('floor')} />
+        <g className="car__reflection" mask={url('reflect')} opacity="0.3">
           {car.reflection.map((p) => (
             <polygon key={p.key} points={p.points} fill={p.fill} stroke={p.fill} strokeWidth="0.5" strokeLinejoin="round" />
           ))}
         </g>
-        <polygon points={car.shadow} fill="#000" opacity="0.75" filter={url('blur-lg')} />
+        <polygon className="car__shadow" points={car.shadow} fill="#000" opacity="0.75" filter={url('blur-lg')} />
         {car.contacts.map((c, i) => (
           <polygon key={i} points={c} fill="#000" opacity="0.9" filter={url('blur-sm')} />
         ))}

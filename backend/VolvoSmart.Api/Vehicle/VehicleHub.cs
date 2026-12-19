@@ -12,7 +12,9 @@ public sealed record VehicleTelemetry(
     double? BatteryVoltage,
     IgnitionState Ignition,
     string? Network,
-    int? SignalDbm);
+    int? SignalDbm,
+    BenchStatus? Bench = null,
+    GeoPosition? Position = null);
 
 public enum CommandRejection { None, VehicleOffline, VehicleAsleep, CommandInProgress, InvalidParameters }
 
@@ -50,7 +52,10 @@ public sealed class VehicleHub
         _options = options.Value.Vehicle;
         _time = time;
         _log = log;
-        _deviceCatalog = DeviceCatalog.Default;
+        _deviceCatalog = _options.Link.ToLowerInvariant() is "wifibench" or "mqttbench"
+            ? [new Device("bench", DeviceKind.Gateway, "LilyGO Wi-Fi bench", DeviceStatus.Offline,
+                "USB only", "T-A7670E", "wifi_bench", null)]
+            : DeviceCatalog.Default;
         _pendingRunTimeMinutes = _options.DefaultRunTimeMinutes;
         _started = time.GetUtcNow();
 
@@ -159,6 +164,8 @@ public sealed class VehicleHub
                 Ignition = t.Ignition,
                 InteriorTemperature = new Reading(t.InteriorTemperatureC, "°C", t.InteriorTemperatureC is null ? null : now),
                 BatteryVoltage = new Reading(t.BatteryVoltage, "V", t.BatteryVoltage is null ? null : now),
+                Bench = t.Bench,
+                Position = t.Position,
             };
 
             finished = CompleteActiveCommandFromFeedback(heater);
@@ -186,7 +193,10 @@ public sealed class VehicleHub
         lock (_gate)
         {
             if (_snapshot.Connectivity.Status == next) return;
-            _snapshot = _snapshot with { Connectivity = _snapshot.Connectivity with { Status = next } };
+            _snapshot = _snapshot with
+            {
+                Connectivity = _snapshot.Connectivity with { Status = next }, Position = null, Bench = null,
+            };
 
             // A command still waiting for the car will not be answered now.
             if (_activeCommandId is not null && _commands.TryGetValue(_activeCommandId, out var cmd) && !cmd.IsFinished)
@@ -224,7 +234,10 @@ public sealed class VehicleHub
             var quiet = _time.GetUtcNow() - (_lastSeen ?? _started) > TimeSpan.FromSeconds(allowed);
             if (!quiet || _snapshot.Connectivity.Status == ConnectivityStatus.Offline) return;
 
-            _snapshot = _snapshot with { Connectivity = _snapshot.Connectivity with { Status = ConnectivityStatus.Offline } };
+            _snapshot = _snapshot with
+            {
+                Connectivity = _snapshot.Connectivity with { Status = ConnectivityStatus.Offline }, Position = null, Bench = null,
+            };
             snapshot = _snapshot;
             devices = BuildDevices();
         }
@@ -315,6 +328,9 @@ public sealed class VehicleHub
     {
         var online = _snapshot.Connectivity.Status == ConnectivityStatus.Online;
         return _deviceCatalog
+            .Select(d => d.Kind == DeviceKind.Gps && _snapshot.Bench?.Gps is {} gps
+                ? d with { Hardware = "LilyGO A7670E GNSS", Status = DeviceStatus.Offline }
+                : d)
             .Select(d => d.Status == DeviceStatus.NotInstalled
                 ? d
                 : d with { Status = online ? DeviceStatus.Online : DeviceStatus.Offline, LastSeen = _lastSeen })

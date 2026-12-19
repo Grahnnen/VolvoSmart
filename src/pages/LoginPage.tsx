@@ -3,7 +3,8 @@ import { authApi } from '../services';
 
 /** Sign-in screen. Accounts are created on the server only ("user add NAME"), so there is no sign-up. */
 export function LoginPage({ onSignedIn }: { onSignedIn(): void }) {
-  const [username, setUsername] = useState('');
+  const bench = import.meta.env.VITE_WIFI_BENCH === '1';
+  const [username, setUsername] = useState(bench ? 'bench' : '');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,13 +28,15 @@ export function LoginPage({ onSignedIn }: { onSignedIn(): void }) {
     <main className="login">
       <form className="login__form" onSubmit={submit}>
         <p className="wordmark">VolvoSmart</p>
-        <h1 className="page-title">Sign in</h1>
+        <h1 className="page-title">{bench ? 'Wi-Fi bench' : 'Sign in'}</h1>
+        {bench && <p className="muted">Use the separate app password you chose when pairing the LilyGO.</p>}
 
         <label className="field">
           <span className="field__label">Username</span>
           <input
             className="field__input"
             name="username"
+            readOnly={bench}
             autoComplete="username"
             autoCapitalize="none"
             autoCorrect="off"

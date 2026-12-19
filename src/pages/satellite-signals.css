@@ -1,0 +1,27 @@
+.satellite-signal {
+  display: grid;
+  grid-template-columns: 8em minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.satellite-signal strong {
+  text-align: right;
+}
+
+.satellite-signal__track {
+  height: 8px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.satellite-signal__track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}

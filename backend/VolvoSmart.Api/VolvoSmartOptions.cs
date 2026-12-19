@@ -21,8 +21,9 @@ public sealed class VehicleOptions
     public int ModelYear { get; set; } = 1997;
     public string? Registration { get; set; }
 
-    /// <summary>"Simulated" or "Mqtt" (the real car, docs/mqtt-contract.md).</summary>
+    /// <summary>Simulated, Mqtt (car) or WifiBench (USB-powered desk test).</summary>
     public string Link { get; set; } = "Simulated";
+    public WifiBenchOptions WifiBench { get; set; } = new();
 
     /// <summary>Default heater run time for a start command, minutes.</summary>
     public int DefaultRunTimeMinutes { get; set; } = 30;
@@ -66,6 +67,14 @@ public sealed class MqttOptions
     public string ClientId { get; set; } = "volvosmart-server";
 
     public string TopicPrefix { get; set; } = "volvosmart";
+}
+
+public sealed class WifiBenchOptions
+{
+    public int Port { get; set; } = 443;
+    public string Address { get; set; } = "";
+    public string CertificateSha256 { get; set; } = "";
+    public string Token { get; set; } = "";
 }
 
 public sealed class AuthOptions

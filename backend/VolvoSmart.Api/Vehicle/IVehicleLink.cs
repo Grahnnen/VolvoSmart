@@ -3,8 +3,7 @@ using VolvoSmart.Api.Domain;
 namespace VolvoSmart.Api.Vehicle;
 
 /// <summary>
-/// Transport to the car: <see cref="SimulatedVehicleLink"/> or <see cref="MqttVehicleLink"/>
-/// (docs/mqtt-contract.md), chosen by VolvoSmart:Vehicle:Link.
+/// The vehicle link can be simulated, MQTT or an isolated <see cref="WifiBenchLink"/>.
 /// Implementations deliver commands and report everything they hear back to <see cref="VehicleHub"/>.
 /// </summary>
 public interface IVehicleLink
@@ -14,6 +13,11 @@ public interface IVehicleLink
 
     /// <summary>Delivers a command to the vehicle. Throws if it could not be handed over.</summary>
     Task SendAsync(CommandRecord command, CommandParameters parameters, CancellationToken cancel);
+}
+
+public interface IBenchLink : IVehicleLink
+{
+    Task<bool> PulseAsync(CancellationToken cancel);
 }
 
 /// <summary>Periodically marks the vehicle offline when the gateway goes quiet.</summary>

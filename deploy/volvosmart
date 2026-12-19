@@ -12,7 +12,9 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 
-if [ "${1:-}" = "mqtt" ]; then
+if [ "${1:-}" = "mqtt" ] || [ "${1:-}" = "mqtt-bench" ]; then
+  link=Mqtt
+  if [ "$1" = "mqtt-bench" ]; then link=MqttBench; fi
   SECRETS=/etc/volvosmart/mqtt.env
   DROPIN_DIR=/etc/systemd/system/volvosmart.service.d
   DROPIN=$DROPIN_DIR/mqtt.conf
@@ -45,11 +47,14 @@ if [ "${1:-}" = "mqtt" ]; then
   umask 077
   cat > "$SECRETS" <<EOF
 # Written by 'volvosmart mqtt'. Readable only by root and the service.
-VolvoSmart__Vehicle__Link=Mqtt
+VolvoSmart__Vehicle__Link=$link
 VolvoSmart__Vehicle__Mqtt__Host="$(esc "$host")"
 VolvoSmart__Vehicle__Mqtt__Username="$(esc "$user")"
 VolvoSmart__Vehicle__Mqtt__Password="$(esc "$pass")"
 EOF
+  if [ "$link" = "MqttBench" ]; then
+    echo 'VolvoSmart__Vehicle__OfflineAfterSeconds=10' >> "$SECRETS"
+  fi
   chown root:volvosmart "$SECRETS"
   chmod 0640 "$SECRETS"
 

@@ -1,7 +1,7 @@
 #pragma once
 #include <Arduino.h>
 
-// Modem and MQTT. Only link.cpp includes TinyGSM, so the rest of the code sees plain functions.
+// The car and USB bench programs access the modem and MQTT through this interface.
 
 void modemReleaseSleepHold();  // first thing after a deep sleep wake
 bool modemPowerOn();           // supply, reset, PWRKEY, wait for AT. About 5 to 15 s.

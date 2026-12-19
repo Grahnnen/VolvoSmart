@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="864" viewBox="0 0 1000 864" font-family="Segoe UI, sans-serif" fill="#192e3d">
+  <title>VolvoSmart • Relätest på kopplingsdäck med 170 hål</title>
+  <desc>Vänster halva. Rad två för VBUS och plus. Rad sex för GND och minus. Rad tio för GPIO18 och S. Tio kiloohm mellan C6 och C10. Koppla utan ström.</desc>
+  <defs>
+    <g id="row" fill="#48596b" stroke="#fff" stroke-width="1.5">
+      <rect x="-5" y="-5" rx="1" width="10" height="10"/>
+      <rect x="21" y="-5" rx="1" width="10" height="10"/>
+      <rect x="47" y="-5" rx="1" width="10" height="10"/>
+      <rect x="73" y="-5" rx="1" width="10" height="10"/>
+      <rect x="99" y="-5" rx="1" width="10" height="10"/>
+      <rect x="177" y="-5" rx="1" width="10" height="10"/>
+      <rect x="203" y="-5" rx="1" width="10" height="10"/>
+      <rect x="229" y="-5" rx="1" width="10" height="10"/>
+      <rect x="255" y="-5" rx="1" width="10" height="10"/>
+      <rect x="281" y="-5" rx="1" width="10" height="10"/>
+    </g>
+  </defs>
+  <rect width="1000" height="864" fill="#f3f6f7"/>
+  <rect width="1000" height="115" fill="#112d3b"/>
+  <g fill="#fff">
+    <text x="44" y="39" font-size="15" font-weight="600" letter-spacing="3">VOLVOSMART   /   BÄNKTEST   01</text>
+    <text x="42" y="86" font-size="35" font-weight="600">Koppla reläet med USB urdragen</text>
+    <text x="955" y="84" font-size="17" text-anchor="end">170 hål  ·  5 V  ·  Ingen last</text>
+  </g>
+  <text x="44" y="175" font-weight="600" font-size="23">LilyGO</text>
+  <text x="44" y="201" font-size="16">T-A7670E R2</text>
+  <text x="780" y="175" font-weight="600" font-size="23">Relämodul</text>
+  <text x="780" y="201" font-size="16">Electrokit 41015704</text>
+  <rect x="292" y="143" width="416" height="523" rx="19" fill="#fff" stroke="#bccbd0" stroke-width="2"/>
+  <rect x="484" y="164" width="32" height="480" rx="8" fill="#e1e8eb"/>
+  <g text-anchor="middle" font-size="16" font-weight="600">
+    <text x="357" y="183">A</text>
+    <text x="383" y="183">B</text>
+    <text x="409" y="183">C</text>
+    <text x="435" y="183">D</text>
+    <text x="461" y="183">E</text>
+    <text x="539" y="183">F</text>
+    <text x="565" y="183">G</text>
+    <text x="591" y="183">H</text>
+    <text x="617" y="183">I</text>
+    <text x="643" y="183">J</text>
+  </g>
+  <rect x="343" y="222" width="132" height="24" rx="9" fill="#ffd9cc"/>
+  <rect x="343" y="326" width="132" height="24" rx="9" fill="#ccd5de"/>
+  <rect x="343" y="430" width="132" height="24" rx="9" fill="#bbe7da"/>
+  <use href="#row" x="357" y="208"/><text x="676" y="214" font-size="16" text-anchor="middle" font-weight="400">1</text>
+  <use href="#row" x="357" y="234"/>
+  <use href="#row" x="357" y="260"/><text x="676" y="266" font-size="16" text-anchor="middle" font-weight="400">3</text>
+  <use href="#row" x="357" y="286"/><text x="676" y="292" font-size="16" text-anchor="middle" font-weight="400">4</text>
+  <use href="#row" x="357" y="312"/><text x="676" y="318" font-size="16" text-anchor="middle" font-weight="400">5</text>
+  <use href="#row" x="357" y="338"/>
+  <use href="#row" x="357" y="364"/><text x="676" y="370" font-size="16" text-anchor="middle" font-weight="400">7</text>
+  <use href="#row" x="357" y="390"/><text x="676" y="396" font-size="16" text-anchor="middle" font-weight="400">8</text>
+  <use href="#row" x="357" y="416"/><text x="676" y="422" font-size="16" text-anchor="middle" font-weight="400">9</text>
+  <use href="#row" x="357" y="442"/>
+  <use href="#row" x="357" y="468"/><text x="676" y="474" font-size="16" text-anchor="middle" font-weight="400">11</text>
+  <use href="#row" x="357" y="494"/><text x="676" y="500" font-size="16" text-anchor="middle" font-weight="400">12</text>
+  <use href="#row" x="357" y="520"/><text x="676" y="526" font-size="16" text-anchor="middle" font-weight="400">13</text>
+  <use href="#row" x="357" y="546"/><text x="676" y="552" font-size="16" text-anchor="middle" font-weight="400">14</text>
+  <use href="#row" x="357" y="572"/><text x="676" y="578" font-size="16" text-anchor="middle" font-weight="400">15</text>
+  <use href="#row" x="357" y="598"/><text x="676" y="604" font-size="16" text-anchor="middle" font-weight="400">16</text>
+  <use href="#row" x="357" y="624"/><text x="676" y="630" font-size="16" text-anchor="middle" font-weight="400">17</text>
+  <g font-size="20" font-weight="600">
+  <g fill="#bd4526">
+    <text x="44" y="241">VBUS  5 V</text><text x="780" y="241">+</text>
+    <text x="187" y="219" font-size="16">A2</text><text x="746" y="219" font-size="16" text-anchor="end">E2</text>
+    <path d="M170 234H357M461 234h22l22 13h147l16 -13h87" fill="none" stroke="#bd4526" stroke-width="5" stroke-linecap="round"/>
+    <rect x="662" y="223" width="28" height="22" rx="6" fill="#bd4526"/>
+    <text x="676" y="240" font-size="16" text-anchor="middle" fill="#fff">2</text>
+    <circle cx="357" cy="234" r="8"/><circle cx="461" cy="234" r="8"/>
+    </g>
+  <g fill="#273b4d">
+    <text x="44" y="345">GND</text><text x="780" y="345">−</text>
+    <text x="187" y="323" font-size="16">A6</text><text x="746" y="323" font-size="16" text-anchor="end">E6</text>
+    <path d="M170 338H357M461 338h22l22 13h147l16 -13h87" fill="none" stroke="#273b4d" stroke-width="5" stroke-linecap="round"/>
+    <rect x="662" y="327" width="28" height="22" rx="6" fill="#273b4d"/>
+    <text x="676" y="344" font-size="16" text-anchor="middle" fill="#fff">6</text>
+    <circle cx="357" cy="338" r="8"/><circle cx="461" cy="338" r="8"/>
+    </g>
+  <g fill="#006957">
+    <text x="44" y="449">GPIO18</text><text x="780" y="449">S</text>
+    <text x="187" y="427" font-size="16">A10</text><text x="746" y="427" font-size="16" text-anchor="end">E10</text>
+    <path d="M170 442H357M461 442h22l22 13h147l16 -13h87" fill="none" stroke="#006957" stroke-width="5" stroke-linecap="round"/>
+    <rect x="662" y="431" width="28" height="22" rx="6" fill="#006957"/>
+    <text x="676" y="448" font-size="16" text-anchor="middle" fill="#fff">10</text>
+    <circle cx="357" cy="442" r="8"/><circle cx="461" cy="442" r="8"/>
+    </g>
+  </g>
+  <path d="M409 338V442" stroke="#4b5760" stroke-width="4"/>
+  <circle cx="409" cy="338" r="6"/><circle cx="409" cy="442" r="6"/>
+  <rect x="397" y="358" width="24" height="64" rx="8" fill="#ecd7a6" stroke="#96784e"/>
+  <rect x="397" y="366" width="24" height="5" fill="#80411f"/>
+  <rect x="397" y="376" width="24" height="5" fill="#201910"/>
+  <rect x="397" y="386" width="24" height="5" fill="#ff8600"/>
+  <rect x="397" y="408" width="24" height="5" fill="#bd9328"/>
+  <path d="M397 390H247" fill="none" stroke="#847250" stroke-width="2"/>
+  <text x="230" y="390" text-anchor="end" font-size="20" font-weight="600">10 kΩ · C6–C10</text>
+  <text x="230" y="413" text-anchor="end" font-size="15">Brun · svart · orange · guld</text>
+  <g font-size="16" fill="#415469">
+    <text x="44" y="525">Följ texten på kortet.</text>
+    <text x="44" y="550">Löd fast stiften innan</text>
+    <text x="44" y="575">du ansluter reläet.</text>
+    <text x="762" y="525">Följ märkningen på reläet.</text>
+    <text x="762" y="550">Lämna NO, COM och NC</text>
+    <text x="762" y="575">helt tomma.</text>
+  </g>
+  <path d="M44 700H956" stroke="#bfd1d9"/>
+  <text x="44" y="739" font-size="20" font-weight="600">Använd bara vänster halva av däcket</text>
+  <g font-size="17">
+    <text x="44" y="772">Räkna raderna uppifrån och A–E från vänster. A–E på samma rad har kontakt med varandra.</text>
+    <text x="44" y="800">Kablarnas högra ändar i bilden går direkt till reläet. Inga stift ska sitta i F–J.</text>
+    <text x="44" y="831" font-weight="600">Mät motståndet innan du monterar det. Lämna 12 V och bilens kablar bortkopplade.</text>
+  </g>
+</svg>

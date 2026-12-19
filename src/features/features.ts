@@ -10,12 +10,17 @@ export const heaterFeature: VehicleFeature = {
     id: 'heater',
     icon: 'flame',
     label: 'Heater',
-    value: heater.view.tone === 'pending' ? '…' : snapshot.heater.state === 'running' ? 'On' : 'Off',
+    value: heater.view.tone === 'pending' ? '…' : snapshot.heater.state === 'running' ? 'On' :
+      snapshot.heater.state === 'off' ? 'Off' : 'Unknown',
     tone: snapshot.heater.state === 'running' ? 'active' : 'default',
     href: '#/climate',
   }),
   status: ({ snapshot, heater, online }) => {
     if (!online) return null;
+    if (snapshot.heater.state === 'unknown') return {
+      priority: Priority.running, headline: 'Heater status unknown',
+      detail: 'Check the original timer in the car.', tone: 'idle',
+    };
     const { view, elapsed } = heater;
     if (view.tone === 'pending') {
       return {

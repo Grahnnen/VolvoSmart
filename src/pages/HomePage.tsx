@@ -4,16 +4,12 @@ import { Icon } from '../components/Icon';
 import { StatusDot } from '../components/StatusDot';
 import { CarViewer, frostAt, type CarMode } from '../components/car/CarViewer';
 import { paintById } from '../components/car/paints';
-import { heaterAction } from '../components/heater/HeaterButton';
+import { HeaterButton } from '../components/heater/HeaterButton';
 import { useHeaterFlow } from '../components/heater/useHeaterFlow';
 import { carPose, currentStatus, quickItems, type FeatureContext, type QuickItem } from '../features';
 import { useVehicle } from '../state/VehicleProvider';
-import { batteryHealth, formatReading, formatRelative } from '../utils/format';
+import { batteryHealth, formatRelative } from '../utils/format';
 import { useNow } from '../utils/useNow';
-
-/** Resting voltage shown as an empty and a full bar. */
-const BATTERY_EMPTY = 11.6;
-const BATTERY_FULL = 12.8;
 
 export function HomePage() {
   const { snapshot, vehicleName, paintId } = useVehicle();
@@ -33,37 +29,26 @@ export function HomePage() {
   const status = currentStatus(ctx);
   const running = snapshot.heater.state === 'running';
   const carMode: CarMode = !online ? 'offline' : heater.view.tone === 'pending' ? 'pending' : running ? 'heating' : 'idle';
+  const health = batteryHealth(snapshot.batteryVoltage.value);
 
-  const volts = snapshot.batteryVoltage.value;
-  const charge = volts == null ? 0 : Math.min(1, Math.max(0, (volts - BATTERY_EMPTY) / (BATTERY_FULL - BATTERY_EMPTY)));
-
-  // Battery has its own gauge in the hero; the heater tile is the one control.
-  const items = quickItems(ctx);
-  const heaterItem = items.find((q) => q.id === 'heater');
-  const tiles = items.filter((q) => q.id !== 'heater' && q.id !== 'battery');
+  // The heater lives in the climate card; everything else is a status row.
+  const rows = quickItems(ctx).filter((q) => q.id !== 'heater');
+  const connection = online ? 'Online' : asleep ? 'Asleep' : 'Offline';
 
   return (
     <div className="page page--home">
-      <section className="hero">
-        <h1 className="hero__title">{vehicleName}</h1>
-        <p className="hero__meta">
+      <header className="home-head">
+        <h1 className="home-head__title">{vehicleName}</h1>
+        <p className="home-head__meta">
           {snapshot.vehicle.registration && <span className="plate">{snapshot.vehicle.registration}</span>}
-          <span className="hero__online">
+          <span className="home-head__conn">
             <StatusDot tone={online ? 'ok' : asleep ? 'muted' : 'danger'} />
-            {online ? 'Online' : asleep ? 'Asleep' : 'Offline'}
+            {connection} · {formatRelative(snapshot.connectivity.lastSeen, now).toLowerCase()}
           </span>
         </p>
+      </header>
 
-        <div className={`gauge gauge--${batteryHealth(volts).tone}`}>
-          <Icon name="battery" size={18} />
-          <span className="gauge__value">{formatReading(snapshot.batteryVoltage, 1)} V</span>
-          <span className="gauge__bar" aria-hidden="true">
-            <span style={{ width: `${charge * 100}%` }} />
-          </span>
-          <span className="gauge__value">{batteryHealth(volts).label}</span>
-        </div>
-        <p className="hero__updated">Updated {formatRelative(snapshot.connectivity.lastSeen, now).toLowerCase()}</p>
-
+      <div className="stage">
         <CarViewer
           paint={paintById(paintId).rgb}
           mode={carMode}
@@ -72,22 +57,41 @@ export function HomePage() {
           frost={frostAt(snapshot.interiorTemperature.value)}
           pose={stablePose}
         />
+      </div>
+
+      <p className={`home-status home-status--${status.tone}`} aria-live="polite">
+        <span className="home-status__headline">{status.headline}</span>
+        <span className="home-status__detail">{status.detail}</span>
+      </p>
+
+      <section className="card card--climate" aria-labelledby="climate-title">
+        <div className="card__head">
+          <span className={`card__icon${running ? ' is-on' : ''}`} aria-hidden="true">
+            <Icon name="flame" size={20} />
+          </span>
+          <div className="card__titles">
+            <h2 id="climate-title" className="card__title">
+              Climate
+            </h2>
+            <p className="card__sub">{online && snapshot.heater.state === 'unknown' ? 'No heater feedback' : heaterSummary(heater, running)}</p>
+          </div>
+          <a className="card__link" href="#/climate" aria-label="Climate details">
+            <Icon name="chevron" size={18} />
+          </a>
+        </div>
+        {heater.command && <CommandProgress command={heater.command} onDismiss={heater.dismissCommand} />}
+        <HeaterButton flow={heater} />
       </section>
 
-      <section className={`panel panel--${status.tone}`}>
-        <div className="panel__head" aria-live="polite">
-          <p className="panel__title">{status.headline}</p>
-          <p className="panel__detail">{status.detail}</p>
-        </div>
-
-        {heater.command && <CommandProgress command={heater.command} onDismiss={heater.dismissCommand} />}
-
-        <nav className="tiles" aria-label="Controls">
-          <HeaterTile flow={heater} value={heaterItem?.value ?? ''} />
-          {tiles.map((q) => (
-            <LinkTile key={q.id} item={q} />
+      <section className="home-list" aria-labelledby="status-title">
+        <h2 id="status-title" className="home-list__title">
+          Status
+        </h2>
+        <ul className="list">
+          {rows.map((q) => (
+            <StatusRow key={q.id} item={q} hint={q.id === 'battery' ? health : undefined} />
           ))}
-        </nav>
+        </ul>
       </section>
 
       {heater.sheets}
@@ -95,37 +99,25 @@ export function HomePage() {
   );
 }
 
-function HeaterTile({ flow, value }: { flow: ReturnType<typeof useHeaterFlow>; value: string }) {
-  const a = heaterAction(flow);
-  const on = a.stop && !a.pending;
-  return (
-    <button
-      className={`tile tile--control${on ? ' is-on' : ''}${a.pending ? ' is-pending' : ''}`}
-      disabled={a.disabled}
-      onClick={a.onClick}
-      aria-label={a.label}
-    >
-      <span className="tile__icon">
-        {a.pending ? <span className="spinner spinner--sm" aria-hidden="true" /> : <Icon name="flame" size={22} />}
-      </span>
-      <span className="tile__label">Heater</span>
-      <span className="tile__value">{a.pending ? flow.view.title : value}</span>
-    </button>
-  );
+function heaterSummary(heater: ReturnType<typeof useHeaterFlow>, running: boolean) {
+  if (heater.view.tone === 'pending') return `${heater.view.title}…`;
+  if (running) return heater.elapsed ? `Heating · ${heater.elapsed} min` : 'Heating · just started';
+  if (!heater.online) return 'Unavailable while offline';
+  return 'Parking heater off';
 }
 
-function LinkTile({ item }: { item: QuickItem }) {
+function StatusRow({ item, hint }: { item: QuickItem; hint?: { label: string; tone: string } }) {
   return (
-    <a
-      className={`tile${item.tone && item.tone !== 'default' ? ` is-${item.tone}` : ''}`}
-      href={item.href}
-      aria-label={`${item.label}: ${item.value}`}
-    >
-      <span className="tile__icon">
-        <Icon name={item.icon} size={22} />
-      </span>
-      <span className="tile__label">{item.label}</span>
-      <span className="tile__value">{item.value}</span>
-    </a>
+    <li>
+      <a className={`row row--link${item.tone === 'warn' ? ' is-warn' : ''}`} href={item.href}>
+        <Icon name={item.icon} className="row__icon" />
+        <span className="row__main">
+          <span className="row__label">{item.label}</span>
+          {hint && <span className={`row__hint tone-${hint.tone}`}>{hint.label}</span>}
+        </span>
+        <span className="row__value">{item.value}</span>
+        <Icon name="chevron" size={16} className="row__chevron" />
+      </a>
+    </li>
   );
 }

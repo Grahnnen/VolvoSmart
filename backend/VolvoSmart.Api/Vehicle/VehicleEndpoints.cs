@@ -21,10 +21,30 @@ public static class VehicleEndpoints
         api.MapGet("/commands/{commandId}", (string commandId, VehicleHub hub) =>
             hub.GetCommand(commandId) is { } c ? Results.Ok(c) : Results.NotFound());
 
+        api.MapPost("/vehicles/{id}/bench/relay", async (string id, VehicleHub hub, IVehicleLink link, CancellationToken cancel) =>
+        {
+            if (id != hub.VehicleId || link is not IBenchLink bench) return Results.NotFound();
+            if (!hub.IsOnline || hub.GetSnapshot().Bench?.Armed != true)
+                return Results.Problem("Press IO0 on the connected board first.", statusCode: 409);
+            return await bench.PulseAsync(cancel) ? Results.NoContent()
+                : Results.Problem("Pulse not confirmed. Check the board before trying again.", statusCode: 409);
+        });
+
+        api.MapPost("/vehicles/{id}/remote-pulse", async (string id, RemotePulse body, VehicleHub hub, IVehicleLink link, CancellationToken cancel) =>
+        {
+            if (id != hub.VehicleId || link is not MqttVehicleLink mqtt || link is IBenchLink) return Results.NotFound();
+            return await mqtt.PulseRemoteAsync(body.Ticket, body.SentAtMs, cancel) ? Results.NoContent()
+                : Results.Problem("No confirmation. Check the relay and timer before trying again.", statusCode: 409);
+        });
+
         api.MapPost("/vehicles/{id}/commands", async (string id, CommandRequest body, VehicleHub hub, IVehicleLink link,
             HttpContext http, ILoggerFactory logs) =>
         {
             if (id != hub.VehicleId) return Results.NotFound();
+            if (hub.GetSnapshot().Bench?.RemoteTicket != null)
+                return Results.Problem("Use the local remote pulse. Heater feedback is unavailable.", statusCode: 409);
+            if (link is IBenchLink)
+                return Results.Problem("Heater commands are disabled on the bench.", statusCode: 409);
             if (!TryParseParameters(body, out var parameters, out var error))
                 return Results.Problem(error, statusCode: StatusCodes.Status400BadRequest);
 
@@ -60,6 +80,8 @@ public static class VehicleEndpoints
 
         api.MapGet("/vehicles/{id}/events", StreamEvents);
     }
+
+    public sealed record RemotePulse(string? Ticket, long SentAtMs);
 
     /// <summary>Server-Sent Events: the current state first, then every change as it happens.</summary>
     private static async Task StreamEvents(string id, HttpContext http, VehicleHub hub, IOptions<JsonOptions> json)

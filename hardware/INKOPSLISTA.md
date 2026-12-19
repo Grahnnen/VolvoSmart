@@ -1,8 +1,10 @@
 # VolvoSmart – inköpslista, utgåva 2
 
-Gäller Volvo 945 (1997) med Volvo Flygmotor 091-B. Syfte: starta och stoppa värmaren från appen och se om den går.
+Gäller Volvo 945 (1997) med Volvo Flygmotor 091-B. Målet är att starta och stoppa värmaren från appen och se om den går.
 
-Listan täcker allt som behövs för steg 1 (värmaren). Batterispänningen mäts redan med två motstånd. En temperatursensor för kupén finns som tillval längst ner.
+**Volvo 945 med 4G och Kjell 87049** · [Kopplingsschema](volvo-945-utan-opto.svg) och [offlineguide med hålbild och mätsteg](VolvoSmart-945-4G.pdf). För övervakat prov med motorn av. VBUS till A2, GND till A6 och GPIO18 till A10. Vid bilprovet ansluts 87049 till lödsidan på VBUS och GND med USB urkopplad. Lossa båda OUT-ledningarna före USB. USB-uttaget i avsnitt C behövs inte med 87049. Koppla aldrig in båda matningarna samtidigt.
+
+**Tidigare bygge är ett [USB-test utan optoisolator](kopplingsschema-utan-opto.svg).** Inga nya delar behövs för Wi-Fi-testet. Delarna för bilinstallation och batterimätning längre ner är planerade. Återkopplingen är ännu inte löst.
 
 ## A. LilyGO (beställs först, 1–4 veckors leverans)
 
@@ -23,7 +25,7 @@ Kontrollerat mot LilyGO:s sida och dokumentation (december 2026):
 | Antal | Vad | Kommentar |
 |---|---|---|
 | 1 | [Relämodul 5 V](https://www.electrokit.com/en/relamodul-5v) (art. 41015704, 42 kr) | Ger jordpulsen till styrkabeln. Aktiv hög med transistordrivning, Electrokit anger att den fungerar med 3,3 V-signal. Ersätter den utgångna "hög känslighet"-modellen. |
-| 1 | [Optoisolator 4 kanaler, 3–24 V](https://www.electrokit.com/en/optoisolator-4-kanaler) (art. 41018540, 59 kr) | Läser värmarens på-kabel. Tre kanaler blir lediga för senare (t.ex. tändning). |
+| – | [Optoisolator 4 kanaler, art. 41018540](https://www.electrokit.com/optoisolator-4-kanaler) | **Lämna bortkopplad.** Modulen är avsedd för 3–5 V in och 9–24 V på utgångssidan. Anslut aldrig bilens 12 V direkt till IN1 eller IN2. |
 | 10 + 10 | Motstånd kolfilm 0,25 W, 100 kΩ (art. 40810510) och 22 kΩ (art. 40810422) | Spänningsdelare så att kortet kan mäta bilbatteriet och stänga av sig själv om spänningen blir låg. Kostar några kronor. |
 | 10 | Motstånd kolfilm 0,25 W, 10 kΩ (art. 40810410) | Håller reläets styrsignal låg medan kortet startar och sover, så att reläet aldrig klickar av misstag (då skulle värmaren slå om). |
 | 1 | Kopplingskablar **hona/hane**, 20–30 cm, 40 st | Hona-änden på stiften på LilyGO, relä och optoisolator, hane-änden i hylslisten på kopplingskortet. Sök på "labbsladd hona/hane" hos Electrokit, eller köp hos Kjell. |
@@ -61,17 +63,17 @@ Två saker ska lödas: stiftlisterna på LilyGO:n (de följer med lösa) och kop
 - Lös det hos FabLab Umeå (Sliperiet), där det finns lödstationer och folk som hjälper till.
 - Löd själv. Då behövs ett lödkit med temperaturreglering.
 
-Det behövs bara de stift som används. Resten kan vänta:
+För det obelastade relätestet behövs bara VBUS, GND och GPIO18. Dra ur USB innan du löder eller kopplar.
 
 | Stift | Till |
 |---|---|
 | VBUS (5 V) | Relämodulens + |
-| 3V3 | Optoisolatorns logiksida |
+| 3V3 | Lämnas fri |
 | GND | Gemensam jord |
 | GPIO18 | Relä (styrsignal), med 10 kΩ ner till GND |
-| GPIO19 | Optokanal 1, värmaren går |
-| GPIO32 | Optokanal 2, tändning. Kan väcka kortet ur djupsömn. |
-| GPIO34 | Spänningsdelaren från bilbatteriet |
+| GPIO19 | Lämnas fri tills värmarens återkoppling är verifierad |
+| GPIO32 | Lämnas fri tills tändningssignalen kan avläsas säkert |
+| GPIO34 | Lämnas fri i USB-testet |
 
 GPIO21 och 22 sparas till Qwiic-sensorerna. Pinnar som används av modemet eller SD-kortet (4, 5, 12, 25, 26, 27, 33, 2, 13, 14, 15) lämnas ifred.
 

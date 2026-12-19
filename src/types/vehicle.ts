@@ -11,7 +11,7 @@ export interface Connectivity {
   status: ConnectivityStatus;
   /** Last time the backend heard from the in-car gateway. */
   lastSeen: string | null;
-  network?: 'LTE' | '3G' | '2G' | 'none';
+  network?: 'LTE' | '3G' | '2G' | 'Wi-Fi' | 'none';
   /** Received signal strength, dBm. */
   signalDbm?: number | null;
 }
@@ -44,7 +44,7 @@ export type IgnitionState = 'off' | 'accessory' | 'on' | 'unknown';
 export interface GeoPosition {
   latitude: number;
   longitude: number;
-  accuracyMeters: number;
+  accuracyMeters: number | null;
   updatedAt: string;
 }
 
@@ -75,6 +75,20 @@ export interface BodyState {
 }
 
 export interface VehicleSnapshot {
+  bench?: {
+    remoteTicket?: string | null;
+    uptimeSeconds: number;
+    armed: boolean;
+    gps?: {
+      state: 'starting' | 'searching' | 'fixed' | 'invalid' | 'unavailable';
+      satellites: number | null;
+      hdop: number | null;
+      sky?: {
+        updatedAt: string;
+        satellites: { constellation: string; id: number; cno: number | null }[];
+      } | null;
+    } | null;
+  };
   vehicle: VehicleInfo;
   connectivity: Connectivity;
   heater: HeaterState;
@@ -83,7 +97,7 @@ export interface VehicleSnapshot {
   /** Future sensor – null until hardware exists. */
   exteriorTemperature: Reading | null;
   batteryVoltage: Reading;
-  /** Future GPS module – null until hardware exists. */
+  /** Null unless a current fix is available. */
   position: GeoPosition | null;
   /** Future locking / door-sense module – null or missing until hardware exists. */
   body?: BodyState | null;

@@ -73,9 +73,15 @@ public sealed record Reading(double? Value, string Unit, DateTimeOffset? Updated
 
 public sealed record HeaterState(HeaterRunState State, DateTimeOffset? RunningSince, int RunTimeMinutes, string? FaultMessage = null);
 
-public sealed record GeoPosition(double Latitude, double Longitude, double AccuracyMeters, DateTimeOffset UpdatedAt);
+public sealed record GeoPosition(double Latitude, double Longitude, double? AccuracyMeters, DateTimeOffset UpdatedAt);
 
 public sealed record VehicleInfo(string Id, string Name, string Model, int ModelYear, string? Registration);
+
+public sealed record SatelliteSignal(string Constellation, int Id, int? Cno);
+public sealed record SatelliteView(DateTimeOffset UpdatedAt, IReadOnlyList<SatelliteSignal> Satellites);
+public sealed record BenchGps(string State, int? Satellites = null, double? Hdop = null, SatelliteView? Sky = null);
+
+public sealed record BenchStatus(uint UptimeSeconds, bool Armed, BenchGps? Gps = null, string? RemoteTicket = null);
 
 public sealed record VehicleSnapshot(
     VehicleInfo Vehicle,
@@ -85,7 +91,11 @@ public sealed record VehicleSnapshot(
     Reading InteriorTemperature,
     Reading? ExteriorTemperature,
     Reading BatteryVoltage,
-    GeoPosition? Position);
+    GeoPosition? Position)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BenchStatus? Bench { get; init; }
+}
 
 public sealed record Device(
     string Id,

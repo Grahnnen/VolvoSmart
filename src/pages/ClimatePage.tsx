@@ -6,6 +6,8 @@ import { formatClock, formatReading, formatRelative } from '../utils/format';
 import { useNow } from '../utils/useNow';
 
 const RING = 2 * Math.PI * 92;
+/** 72 fine ticks around the inner ring, one every 5 degrees. */
+const TICK_GAP = (2 * Math.PI * 84) / 72 - 0.6;
 
 export function ClimatePage() {
   const heater = useHeaterFlow();
@@ -22,6 +24,7 @@ export function ClimatePage() {
   if (pending) state = view.title === 'Starting' ? 'Starting…' : 'Stopping…';
   else if (running) state = elapsed ? `On · ${elapsed} min` : 'On · just started';
   else if (!online) state = 'Offline';
+  else if (snapshot.heater.state === 'unknown') state = 'Heater status unknown';
   else if (snapshot.heater.state === 'fault') state = 'Heater fault';
   else state = 'Heater off';
 
@@ -31,6 +34,7 @@ export function ClimatePage() {
 
       <div className={`dial dial--${running ? 'on' : pending ? 'pending' : online ? 'off' : 'offline'}`}>
         <svg className="dial__ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle className="dial__ticks" cx="100" cy="100" r="84" strokeDasharray={`0.6 ${TICK_GAP}`} />
           <circle className="dial__track" cx="100" cy="100" r="92" />
           <circle
             className="dial__arc"
@@ -42,11 +46,11 @@ export function ClimatePage() {
           />
         </svg>
         <div className="dial__center">
+          <span className="dial__label">Inside</span>
           <span className="dial__temp">
             {interior}
             {interior !== '–' && <span className="dial__deg">°</span>}
           </span>
-          <span className="dial__label">Inside</span>
           <span className="dial__state" aria-live="polite">
             {state}
           </span>
@@ -55,7 +59,7 @@ export function ClimatePage() {
 
       <div className="climate-actions">
         <HeaterButton flow={heater} />
-        <p className="climate-actions__note">The heater's own timer switches it off. You can stop it here at any time.</p>
+        {snapshot.heater.state !== 'unknown' && <p className="climate-actions__note">The heater's own timer switches it off. You can stop it here at any time.</p>}
       </div>
 
       {heater.command && <CommandProgress command={heater.command} onDismiss={heater.dismissCommand} />}

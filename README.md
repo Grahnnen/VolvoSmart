@@ -1,5 +1,9 @@
 # VolvoSmart
 
+**LilyGO 4G** · [Firmware and setup](firmware/README.md) · [Wiring diagram](hardware/volvo-945-utan-opto.svg) · [Offline guide (Swedish)](hardware/VolvoSmart-945-4G.pdf)
+
+The LTE build reports GPS and satellite data under Vehicle. Toggle heater sends a one-second relay pulse. Its acknowledgement confirms the GPIO pulse only. Heater feedback and permanent vehicle power protection are still pending.
+
 Connected services for a Volvo 945 (940-series estate): remote parking heater, climate, battery and vehicle status.
 This repository holds:
 
@@ -7,8 +11,9 @@ This repository holds:
 - the **server** – ASP.NET Core (.NET 10) in `backend/`: API, sign-in, live updates, and the link to the car;
 - **Raspberry Pi hosting** in `deploy/`, reached privately through Tailscale. Guide: [docs/raspberry-pi.md](docs/raspberry-pi.md).
 
-> The car is **simulated** (on the server, or in the browser in mock mode) until the gateway hardware exists.
-> See [docs/mqtt-contract.md](docs/mqtt-contract.md) for how the real car will connect.
+> The default vehicle is **simulated**. For a USB-powered LilyGO without a SIM, use the
+> [local Wi-Fi bench, GPS and relay guide](firmware/README.md#wi-fi-och-kopplingsdäck-utan-sim).
+> See [docs/mqtt-contract.md](docs/mqtt-contract.md) for the in-car MQTT link.
 
 ## Principles
 

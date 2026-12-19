@@ -1,3 +1,4 @@
+import { GpsSection } from './GpsSection';
 import { useState } from 'react';
 import { CarViewer, frostAt } from '../components/car/CarViewer';
 import { paintById } from '../components/car/paints';
@@ -75,6 +76,8 @@ export function VehiclePage() {
         </List>
       </Section>
 
+      {snapshot.bench?.gps && <GpsSection lte />}
+
       <Section title="Connection" note={<ConnectivityBadge status={c.status} />}>
         <List>
           <ListRow label="Last contact" value={formatRelative(c.lastSeen, now)} />
@@ -108,13 +111,13 @@ export function VehiclePage() {
         </p>
       </Section>
 
-      <Section title="Location" note={<FutureTag />}>
+      {!snapshot.bench?.gps && <Section title="Location" note={<FutureTag />}>
         <div className="map-placeholder" role="img" aria-label="Map placeholder, GPS not installed">
           <div className="map-placeholder__grid" />
           <Icon name="pin" size={28} />
           <span>The car's position will show here once a GPS module is installed.</span>
         </div>
-      </Section>
+      </Section>}
     </div>
   );
 }

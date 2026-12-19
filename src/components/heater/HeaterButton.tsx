@@ -1,4 +1,5 @@
 import { Icon } from '../Icon';
+import { RemotePulse } from './RemotePulse';
 import type { useHeaterFlow } from './useHeaterFlow';
 
 type Flow = ReturnType<typeof useHeaterFlow>;
@@ -15,38 +16,24 @@ export function heaterAction({ view, online, requestStart, requestStop }: Flow) 
 }
 
 /**
- * The heater action: "Start heater" or "Stop heater", whichever applies.
- * `round` is the large circular control used on Home.
+ * The heater action: a full-width black button at rest, outlined while the heater runs.
+ * The label is the verb only; the surrounding card or dial says how long it has run.
  */
-export function HeaterButton({ flow, round = false }: { flow: Flow; round?: boolean }) {
+export function HeaterButton({ flow }: { flow: Flow }) {
+  if (flow.snapshot?.bench?.remoteTicket != null) return <RemotePulse />;
   const a = heaterAction(flow);
-  const icon = a.pending ? (
-    <span className="spinner spinner--sm" aria-hidden="true" />
-  ) : (
-    <Icon name={a.stop ? 'stop' : 'flame'} size={round ? 26 : 20} />
-  );
-
-  if (round) {
-    return (
-      <button
-        className={`heat-round${a.stop ? ' heat-round--stop' : ''}${a.pending ? ' is-pending' : ''}`}
-        disabled={a.disabled}
-        onClick={a.onClick}
-        aria-label={a.label}
-      >
-        {icon}
-      </button>
-    );
-  }
+  const on = a.stop && !a.pending;
 
   return (
     <button
-      className={`heat-btn${a.stop ? ' heat-btn--stop' : ''}${a.pending ? ' is-pending' : ''}`}
+      className={`heater-cta${on ? ' is-on' : ''}${a.pending ? ' is-pending' : ''}`}
       disabled={a.disabled}
       onClick={a.onClick}
     >
-      {icon}
-      <span>{a.label}</span>
+      <span className="heater-cta__icon" aria-hidden="true">
+        {a.pending ? <span className="spinner spinner--sm" /> : <Icon name={on ? 'stop' : 'flame'} size={20} />}
+      </span>
+      <span className="heater-cta__label">{a.label}</span>
     </button>
   );
 }

@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
 import { AuthGate } from './state/AuthGate';
+import '@fontsource-variable/hanken-grotesk';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';

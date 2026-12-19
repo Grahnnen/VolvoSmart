@@ -1,44 +1,59 @@
-/* VolvoSmart design tokens: an ink-tinted neutral ramp and one warm accent (heat). */
+/* VolvoSmart design tokens, after the Volvo Cars app: quiet light surfaces,
+   flat grey cards, black primary actions, one blue for links and progress.
+   Dark mode follows the phone. */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
   /* Surfaces */
-  --bg: #0a0c10;
-  --bg-raised: #10131a;
-  --surface: #141821;
-  --surface-2: #1b1f29;
-  --line: rgba(238, 240, 245, 0.07);
-  --line-strong: rgba(238, 240, 245, 0.11);
+  --bg: #ffffff;
+  --bg-raised: #ffffff;
+  --surface: #f4f4f4;
+  --surface-2: #e8e8e8;
+  --line: rgba(20, 20, 20, 0.08);
+  --line-strong: rgba(20, 20, 20, 0.16);
+  --tabbar-bg: rgba(255, 255, 255, 0.94);
+  --overlay: rgba(20, 20, 20, 0.36);
 
   /* Text */
-  --text: #eef0f5;
-  --text-2: #a3a9b8;
-  --text-3: #7a8296;
+  --text: #141414;
+  --text-2: #565656;
+  --text-3: #6e6e6e;
 
-  /* Metal */
-  --metal-hi: #e4e7eb;
-  --metal-lo: #7b8188;
+  /* Primary action */
+  --ink: #141414;
+  --ink-hover: #333333;
+  --on-ink: #ffffff;
+
+  /* Kept for components that draw "metal" (paint swatch ring, spinner, steps) */
+  --metal-hi: #141414;
+  --metal-lo: #8a8a8a;
   --metal: var(--metal-hi);
 
   /* Accents – used sparingly */
-  --heat: #d68c54;
-  --heat-soft: rgba(214, 140, 84, 0.14);
-  --ok: #82b89c;
-  --warn: #d6a54a;
-  --danger: #d06e64;
-  --info: #93acc7;
+  --accent: #1c6bba;
+  --heat: #c25e17;
+  --heat-soft: rgba(194, 94, 23, 0.1);
+  --ok: #2b7a4b;
+  --warn: #9a6200;
+  --danger: #bf2012;
+  --info: #1c6bba;
 
-  /* Type */
-  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Helvetica, Arial,
-    sans-serif;
-  --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  /* The 3D car on a white studio floor */
+  --car-reflection: 0.1;
+  --car-shadow: 0.32;
+
+  /* Type: Hanken Grotesk stands in for Volvo Novum (licensed). Self-hosted, so the Pi serves it offline. */
+  --font: 'Hanken Grotesk Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-num: var(--font);
+  --font-display: var(--font);
 
   /* Layout */
   --gutter: 20px;
   --max: 560px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --tabbar-h: 56px;
+  --radius-btn: 4px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --tabbar-h: 60px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -46,4 +61,39 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --fast: 160ms;
   --slow: 420ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111;
+    --bg-raised: #1b1b1b;
+    --surface: #1e1e1e;
+    --surface-2: #2b2b2b;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --tabbar-bg: rgba(17, 17, 17, 0.94);
+    --overlay: rgba(0, 0, 0, 0.6);
+
+    --text: #f2f2f2;
+    --text-2: #b4b4b4;
+    --text-3: #909090;
+
+    --ink: #f2f2f2;
+    --ink-hover: #ffffff;
+    --on-ink: #111111;
+
+    --metal-hi: #f2f2f2;
+    --metal-lo: #7a7a7a;
+
+    --accent: #6aa9ea;
+    --heat: #e58b4b;
+    --heat-soft: rgba(229, 139, 75, 0.14);
+    --ok: #6cc08f;
+    --warn: #e0b050;
+    --danger: #f07a6c;
+    --info: #7fb2e8;
+
+    --car-reflection: 0.28;
+    --car-shadow: 0.75;
+  }
 }

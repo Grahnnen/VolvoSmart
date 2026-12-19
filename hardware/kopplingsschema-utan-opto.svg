@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="910" viewBox="0 0 1200 910"
+     font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#162f3d" role="img" aria-labelledby="title description">
+  <title id="title">VolvoSmart · Bänkschema utan optoisolator</title>
+  <desc id="description">Nu ansluts bara datorns USB och antennerna till LilyGO. Efter lödning kan VBUS, GND och GPIO18 kopplas till reläets plus, minus och S via raderna 2, 6 och 10. Ett motstånd på 10 kiloohm sitter mellan C6 och C10. Alla bilkablar och reläets skruvplint lämnas fria.</desc>
+  <defs>
+    <g id="pads" fill="white" stroke-width="3">
+      <circle cx="451" r="7"/><circle cx="594" r="7"/><circle cx="737" r="7"/>
+    </g>
+    <g id="open" stroke="#903b26" stroke-width="2.5" fill="none">
+      <circle r="10"/><path d="M-5-5L5 5M-5 5L5-5"/>
+    </g>
+  </defs>
+  <rect width="1200" height="910" fill="#f3f6f7"/>
+  <rect width="1200" height="109" fill="#112d3b"/>
+  <g fill="#fff">
+    <text x="44" y="36" font-size="15" font-weight="700" letter-spacing="3">VOLVOSMART   /   VOLVO 945   /   BÄNKTEST</text>
+    <text x="42" y="82" font-size="35" font-weight="600">Kopplingsschema utan optoisolator</text>
+    <text x="1156" y="80" text-anchor="end" font-size="19">USB 5 V   ·   Ingen last</text>
+  </g>
+
+  <!-- Del 1 är den enda aktiva kopplingen före lödning. -->
+  <text x="44" y="153" font-size="24" font-weight="700">1   Nu · bara USB och antenner</text>
+  <rect x="44" y="179" width="203" height="72" rx="8" fill="#fff" stroke="#a9bec8"/>
+  <g text-anchor="middle">
+    <text x="145" y="209" font-weight="600">Dator</text>
+    <text x="145" y="234" fill="#445f6c" font-size="16">USB</text>
+    <path d="M247 215H438" stroke="#197563" stroke-width="6"/>
+    <text x="342" y="201" fill="#126652" font-size="16">5 V och data</text>
+    <rect x="438" y="179" width="305" height="72" rx="8" fill="#143a4a"/>
+    <rect x="430" y="201" width="16" height="28" rx="3" fill="#95aeb8"/>
+    <text x="590" y="209" fill="#fff" font-weight="600">LilyGO T-A7670E R2</text>
+    <text x="590" y="234" fill="#cae3ec" font-size="16">USB-C · Wi-Fi-test</text>
+  </g>
+  <path d="M743 198H888M743 232H888" stroke="#486473" stroke-width="2.5"/>
+  <g fill="#486473"><circle cx="888" cy="198" r="4"/><circle cx="888" cy="232" r="4"/></g>
+  <text x="904" y="204">4G · lång antenn</text>
+  <text x="904" y="238">GPS · fyrkantig antenn</text>
+  <text x="44" y="286" fill="#364f5c">Låt däcket ligga separat. Ta ur lösa stift ur LilyGO. Reläets kablar kan sitta kvar i E2, E6 och E10.</text>
+  <path d="M44 311H1156" stroke="#baced6"/>
+
+  <!-- Del 2 visar elektriska förbindelser, inte stiftens fysiska ordning. -->
+  <text x="44" y="354" font-size="24" font-weight="700">2   Efter lödning · testa reläet separat</text>
+  <text x="44" y="387" fill="#364f5c">Dra ur USB innan du kopplar. Följ märkningen på korten. Koppla in USB igen först när allt sitter fast.</text>
+  <rect x="44" y="419" width="225" height="267" rx="11" fill="#143a4a"/>
+  <rect x="392" y="419" width="404" height="267" rx="11" fill="#fff" stroke="#b5c8cf"/>
+  <rect x="920" y="419" width="236" height="267" rx="11" fill="#fff" stroke="#b5c8cf"/>
+  <g font-weight="600" font-size="19">
+    <text x="66" y="455" fill="#fff">LilyGO</text>
+    <text x="594" y="455" text-anchor="middle">Kopplingsdäck · A–E</text>
+    <text x="942" y="455">Relämodul 5 V</text>
+  </g>
+  <g fill="#fff" font-weight="600">
+    <text x="66" y="503">VBUS</text>
+    <text x="66" y="571">GND</text>
+    <text x="66" y="659">GPIO18</text>
+  </g>
+  <g font-size="16" font-weight="600" text-anchor="middle">
+    <text x="331" y="484" fill="#a24b05">5 V</text>
+    <text x="331" y="552">Jord</text>
+    <text x="331" y="640" fill="#0c629a">Signal</text>
+  </g>
+  <g fill="none" stroke-width="4">
+    <path d="M269 497H920" stroke="#ca620c"/>
+    <path d="M269 565H920" stroke="#243842"/>
+    <path d="M269 653H920" stroke="#126fa8"/>
+  </g>
+  <path d="M594 565V653" stroke="#243842" stroke-width="3"/>
+  <rect x="585" y="586" width="18" height="46" fill="#fff2cd" stroke="#7b581c" stroke-width="2"/>
+  <text x="616" y="615" font-weight="600">10 kΩ</text>
+  <use href="#pads" y="497" stroke="#ca620c"/>
+  <use href="#pads" y="565" stroke="#243842"/>
+  <use href="#pads" y="653" stroke="#126fa8"/>
+  <g text-anchor="middle" font-size="16" font-weight="600">
+    <text x="451" y="484">A2</text><text x="737" y="484">E2</text>
+    <text x="451" y="552">A6</text><text x="594" y="552">C6</text><text x="737" y="552">E6</text>
+    <text x="451" y="640">A10</text><text x="562" y="642">C10</text><text x="737" y="640">E10</text>
+  </g>
+  <g font-weight="700" font-size="23">
+    <text x="942" y="505" fill="#a24b05">+</text>
+    <text x="942" y="573">−</text>
+    <text x="942" y="661" fill="#0c629a">S</text>
+  </g>
+  <path d="M984 476V666" stroke="#c7d4da"/>
+  <g fill="#903b26" font-size="16">
+    <text x="1005" y="494" font-weight="700">Lämnas fria</text>
+    <use href="#open" x="1016" y="531"/><text x="1038" y="537">NO</text>
+    <use href="#open" x="1016" y="578"/><text x="1038" y="584">COM</text>
+    <use href="#open" x="1016" y="625"/><text x="1038" y="631">NC</text>
+  </g>
+  <text x="44" y="722" fill="#364f5c">A–E på varje rad är redan förbundna i däcket. Det enda motståndet i relätestet sitter mellan C6 och C10.</text>
+  <rect x="44" y="753" width="1112" height="127" rx="10" fill="#fff2eb" stroke="#e1b5a2"/>
+  <g fill="#7d321d">
+    <text x="66" y="789" font-size="22" font-weight="700">Lämna bilen bortkopplad</text>
+    <text x="66" y="823">Anslut varken 12 V, tändning, värmarens på-signal eller styrkabel. Lämna 3V3, GPIO19, GPIO32 och GPIO34 fria.</text>
+    <text x="66" y="853">Utan återkoppling kan appen inte bekräfta värmarens läge. Ett klick bekräftar bara att reläet slår om.</text>
+  </g>
+</svg>

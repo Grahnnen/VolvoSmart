@@ -23,17 +23,6 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Soft top light, fixed behind content (background-attachment: fixed is unreliable on iOS). */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto;
-  height: 60vh;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(120% 100% at 50% -20%, rgba(255, 255, 255, 0.06), transparent 65%);
-}
-
 h1,
 h2,
 h3,
@@ -70,7 +59,7 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--info);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
